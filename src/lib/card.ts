@@ -1,6 +1,7 @@
 import { toWash } from "@/engine/changes";
 import { ALLERGEN_IDS, type Allergen, type Kitchen } from "@/engine/kitchen";
 import { contains, spread } from "@/engine/spread";
+import { same } from "./same";
 
 export type Entry = { holds: string[]; route: string[]; none: string[]; wash: string[]; never: string[] };
 export type CardResult = Partial<Record<Allergen, Entry>>;
@@ -24,4 +25,10 @@ export function cardOf(k: Kitchen): CardResult {
     };
   }
   return out;
+}
+
+/** Do two cards say the same thing? Tool lists are sets: Postgres and the browser sort names differently. */
+export function sameCard(a: CardResult, b: CardResult) {
+  const plain = (r: CardResult) => Object.fromEntries(Object.entries(r).map(([k, e]) => [k, { ...e, wash: [...e.wash].sort(), never: [...e.never].sort() }]));
+  return same(plain(a), plain(b));
 }
