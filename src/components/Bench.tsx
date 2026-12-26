@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Item, Kitchen } from "@/engine/kitchen";
 import type { Mark } from "@/engine/blacklight";
 import { dishArt, toolArt } from "@/lib/art";
@@ -92,6 +92,13 @@ export function Bench({ kitchen, lit = [], answers, line = [], picked = [], mark
     // The click that ends a drag still arrives after this, so the flag is cleared there.
     if (drag.current && !drag.current.moved) drag.current = null;
   };
+  /** Arrow keys do what dragging does. */
+  const nudge = (e: KeyboardEvent, i: Item) => {
+    const by = { ArrowLeft: [-0.03, 0], ArrowRight: [0.03, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
+    if (!onMove || !by) return;
+    e.preventDefault();
+    onMove(i.id, clamp(i.x + by[0]), clamp(i.y + by[1]));
+  };
   const click = (id: string) => {
     if (drag.current?.moved) {
       drag.current = null;
@@ -132,6 +139,7 @@ export function Bench({ kitchen, lit = [], answers, line = [], picked = [], mark
                 onPointerMove={move}
                 onPointerUp={up}
                 onPointerCancel={up}
+                onKeyDown={(e) => nudge(e, i)}
                 onClick={() => click(i.id)}
               >
                 <Sprite art={toolArt(i.kind)} delay={order > 0 ? order * 0.12 : 0} />

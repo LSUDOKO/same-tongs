@@ -27,7 +27,7 @@ test("three changes free every dish, and undo brings the routes back", async ({ 
   await expect(page.getByRole("heading", { name: "6 dishes to free. Start here." })).toBeVisible();
 });
 
-test("drawing a full wash after the satay changes the answer, and survives a reload", async ({ page }) => {
+test("drawing a full wash after the satay changes the answer, and survives a reload", async ({ page, isMobile }) => {
   await tab(page, "Draw");
   await page.locator('.plate[data-id="satay"]').click();
   await page.getByRole("button", { name: "Full wash", exact: true }).click();
@@ -38,6 +38,10 @@ test("drawing a full wash after the satay changes the answer, and survives a rel
   await page.reload();
   await pick(page, "Peanuts");
   await expect(page.locator(".big")).toHaveText("2");
+  if (!isMobile) {
+    await page.getByRole("button", { name: "Start again" }).click();
+    await expect(page.locator(".big")).toHaveText("6");
+  }
 });
 
 test("a glow nobody drew leads to a missing touch, and dark keeps the route", async ({ page }) => {
@@ -64,4 +68,13 @@ test("nothing spills sideways", async ({ page }) => {
     await tab(page, name);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
   }
+});
+
+test("arrow keys move a tool", async ({ page }) => {
+  await tab(page, "Draw");
+  const board = page.locator('.tool[data-id="tongs"]');
+  const before = (await board.boundingBox())!.x;
+  await board.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => (await board.boundingBox())!.x).toBeGreaterThan(before + 5);
 });

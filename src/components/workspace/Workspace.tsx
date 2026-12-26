@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
+import { SAMPLE } from "@/engine/sample";
 import { contains, route, spread } from "@/engine/spread";
 import { useKitchen, type Save } from "@/lib/use-kitchen";
 import { Bench, type Answer } from "../Bench";
@@ -23,7 +24,7 @@ const SAVED: Record<Save, string> = {
   saving: "Saving",
   saved: "Saved",
   conflict: "Changed in another tab. Reload to see it.",
-  offline: "Not saved. Trying again on your next change.",
+  offline: "Not saved yet. Trying again.",
 };
 
 export default function Workspace() {
@@ -137,7 +138,8 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
         <Brand />
         <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!id} onChange={(e) => rename(e.target.value || "My kitchen")} />
         <div className="row" style={{ flexWrap: "nowrap" }}>
-          <span className="fine hide-small" role="status">{SAVED[save]}</span>
+          <span className={save === "offline" || save === "conflict" ? "fine" : "fine hide-small"} role="status">{SAVED[save]}</span>
+          {!id && doc !== SAMPLE && <button type="button" className="btn quiet small hide-small" onClick={() => change(() => SAMPLE)}>Start again</button>}
           <button type="button" className="btn quiet small" onClick={undo} disabled={!canUndo}>Undo</button>
           <Link className="btn ink small" href="/mine">{id ? "My kitchens" : "Draw yours"}</Link>
         </div>
@@ -178,7 +180,7 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
           />
           <p className="fine">
             {tab === "draw"
-              ? "Drag tools to where they live. Tap one to add it to the job you are drawing."
+              ? "Drag tools to where they live, or use the arrow keys. Tap one to add it to the job you are drawing."
               : tab === "check"
                 ? "Tap a tool once if it glows, twice if it stays dark."
                 : allergen
