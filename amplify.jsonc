@@ -1,0 +1,20 @@
+{
+  "name": "same-tongs",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "same-tongs",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}
