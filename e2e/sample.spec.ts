@@ -93,3 +93,12 @@ test("a drawing can be saved as a file and opened again", async ({ page }) => {
   await page.getByLabel("Open a file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await expect(page.getByText("That file is not a Same Tongs drawing.")).toBeVisible();
 });
+
+test("the undo key takes back a change", async ({ page }) => {
+  await pick(page, "Peanuts");
+  await tab(page, "Fix");
+  await page.getByRole("button", { name: "Make this change" }).first().click();
+  await expect(page.getByRole("heading", { name: "2 dishes to free. Start here." })).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(page.getByRole("heading", { name: "6 dishes to free. Start here." })).toBeVisible();
+});

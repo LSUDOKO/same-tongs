@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
@@ -128,6 +128,17 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
     if (tab === "draw") return mode === "wash" ? `Add a full wash of ${i.name}` : `Add a touch with ${i.name}`;
     return s?.tools.has(i.id) ? `${i.name}, reached` : i.name;
   };
+
+  // The browser keeps its own undo while somebody is typing.
+  useEffect(() => {
+    const press = (e: globalThis.KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || (e.target as Element).closest("input, textarea, select")) return;
+      e.preventDefault();
+      if (canUndo) undo();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [canUndo, undo]);
 
   const inJob = tab === "draw" && jobOn ? [...new Set(jobOn.steps.flatMap((e) => (e.do === "wash" ? [e.a] : [e.a, e.b])))] : [];
 
