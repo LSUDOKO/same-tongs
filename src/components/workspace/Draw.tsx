@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ALLERGENS, ALLERGEN_IDS, KINDS, type Item, type Job, type Kind, type Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
 import { toolArt } from "@/lib/art";
+import { download, fromFile } from "@/lib/file";
 import { tellStep } from "@/lib/words";
 
 export type Mode = "food" | "pair" | "wash";
@@ -22,6 +23,7 @@ const fresh = (taken: { id: string }[], base: string) => {
 };
 
 type Props = {
+  name: string;
   doc: Kitchen;
   job: Job | undefined;
   mode: Mode;
@@ -32,8 +34,9 @@ type Props = {
   change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => void;
 };
 
-export function Draw({ doc, job, mode, first, isSample, setMode, onJob, change }: Props) {
+export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, change }: Props) {
   const [menu, setMenu] = useState("");
+  const [fileSay, setFileSay] = useState("");
   const [toolId, setToolId] = useState<string | null>(null);
   const tool = doc.items.find((i) => i.id === toolId);
   const prep = doc.jobs.filter((j) => j.phase === "prep");
@@ -188,6 +191,24 @@ export function Draw({ doc, job, mode, first, isSample, setMode, onJob, change }
             }}>Delete this tool and its steps</button>
           </>
         )}
+      </details>
+
+      <details className="item">
+        <summary><h3 style={{ display: "inline" }}>Keep a copy</h3></summary>
+        <p className="fine">Save the drawing as a file, or open one here. Undo brings the old drawing back.</p>
+        <button type="button" className="btn quiet small" onClick={() => download(name, doc)}>Save as a file</button>
+        <label className="field">
+          Open a file
+          <input type="file" accept="application/json,.json" onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            const next = file && file.size < 1_000_000 ? fromFile(await file.text()) : null;
+            if (!file) return;
+            if (next) change(() => next);
+            setFileSay(next ? "Opened." : "That file is not a Same Tongs drawing.");
+          }} />
+        </label>
+        {fileSay && <p role="status" className="fine">{fileSay}</p>}
       </details>
 
       {isSample && <button type="button" className="btn quiet small" onClick={() => change(() => SAMPLE)}>Put the sample back as it was</button>}

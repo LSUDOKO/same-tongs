@@ -8,6 +8,7 @@ import { SignIn } from "@/components/SignIn";
 import type { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
 import { backend } from "@/lib/backend";
+import { readSample } from "@/lib/use-kitchen";
 import { useSession } from "@/lib/use-session";
 
 type Row = { id: string; name: string; updated_at: string; revision: number; cards: { confirmed_at: string; revision: number }[] };
@@ -37,6 +38,11 @@ export function Mine() {
     const { data, error } = await backend()!.from("kitchens").insert({ name, doc }).select("id").single();
     if (error) return setSay(rows && rows.length >= 20 ? "One account holds 20 kitchens. Delete one first." : "That did not save. Try again.");
     router.push(`/kitchen?id=${data.id}`);
+  };
+  const duplicate = async (row: Row) => {
+    const { data, error } = await backend()!.from("kitchens").select("doc").eq("id", row.id).single();
+    if (error) return setSay("That did not work. Try again.");
+    await create(`Copy of ${row.name}`.slice(0, 60), data.doc as Kitchen);
   };
   const remove = async (row: Row) => {
     if (!confirm(`Delete ${row.name}? Its cards and checks go with it. This cannot be undone.`)) return;
@@ -76,7 +82,7 @@ export function Mine() {
               <h1 style={{ fontSize: "clamp(2.2rem, 5vw, 3.4rem)" }}>My kitchens</h1>
               <div className="row">
                 <button type="button" className="btn solid" onClick={() => create("My kitchen", STARTER)}>Draw a new kitchen</button>
-                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", SAMPLE)}>Copy the sample</button>
+                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", readSample())}>Copy the sample</button>
               </div>
             </div>
             {say && <p role="alert" className="error">{say}</p>}
@@ -93,6 +99,7 @@ export function Mine() {
                     </div>
                     <div className="row">
                       <Link className="btn ink small" href={`/kitchen?id=${r.id}`} aria-label={`Open ${r.name}`}>Open</Link>
+                      <button type="button" className="btn quiet small" onClick={() => duplicate(r)} aria-label={`Copy ${r.name}`}>Copy</button>
                       <button type="button" className="btn quiet small" onClick={() => remove(r)} aria-label={`Delete ${r.name}`}>Delete</button>
                     </div>
                   </li>

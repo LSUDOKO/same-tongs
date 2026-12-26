@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
@@ -129,6 +129,17 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
     return s?.tools.has(i.id) ? `${i.name}, reached` : i.name;
   };
 
+  // The browser keeps its own undo while somebody is typing.
+  useEffect(() => {
+    const press = (e: globalThis.KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || (e.target as Element).closest("input, textarea, select")) return;
+      e.preventDefault();
+      if (canUndo) undo();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [canUndo, undo]);
+
   const inJob = tab === "draw" && jobOn ? [...new Set(jobOn.steps.flatMap((e) => (e.do === "wash" ? [e.a] : [e.a, e.b])))] : [];
 
   return (
@@ -200,7 +211,7 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
           <section className="panel glass stack" id="view" role="tabpanel" aria-labelledby={`tab-${tab}`}>
             {tab === "spread" && <SpreadView {...{ doc, allergen, dish, answers }} s={s} onPick={setAllergen} onDish={setDish} present={present} onFix={() => setTab("fix")} />}
             {tab === "fix" && <Fix {...{ doc, allergen, present }} onPick={setAllergen} onKeep={change} />}
-            {tab === "draw" && <Draw {...{ doc, mode, setMode, change, first }} job={jobOn} onJob={setJob} isSample={!id} />}
+            {tab === "draw" && <Draw {...{ name, doc, mode, setMode, change, first }} job={jobOn} onJob={setJob} isSample={!id} />}
             {tab === "check" && <Blacklight key={id ?? "sample"} {...{ id, doc, dusted, marks, setMarks }} setDusted={setDusted} read={readCheck(doc, dusted, marks)} onAdd={change} />}
             {tab === "card" && <CardView {...{ id, name, doc, present }} allergen={allergen ?? present[0] ?? null} onPick={setAllergen} settled={save === "saved" || save === "browser"} />}
           </section>
