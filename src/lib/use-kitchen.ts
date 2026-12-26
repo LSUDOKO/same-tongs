@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
 import { backend } from "./backend";
+import { same } from "./same";
 
 export type Save = "browser" | "saving" | "saved" | "conflict" | "offline";
 export type Loaded =
@@ -33,6 +34,9 @@ export function useKitchen(id: string | null) {
   const dirty = useRef(false);
   const queue = useRef(Promise.resolve());
   const latest = useRef(loaded);
+  /** The write that has not landed yet, and what the last failed one tried to store. */
+  const pending = useRef<(() => Promise<void>) | null>(null);
+  const tried = useRef<{ name: string; doc: Kitchen } | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -66,25 +70,42 @@ export function useKitchen(id: string | null) {
     const { id: row, name, doc } = loaded;
     // Saves run one after another, so a slow one is never mistaken for another tab's edit.
     const write = async (): Promise<void> => {
+      pending.current = null;
       const { data, error } = await backend()!
         .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
       if (error) {
+        tried.current = { name, doc };
+        if (latest.current === loaded) pending.current = write;
         setSave("offline");
         // Keep trying this version until it lands or a newer edit takes over.
         retry = setTimeout(() => latest.current === loaded && (queue.current = queue.current.then(write)), 8000);
         return;
       }
-      if (!data.length) return setSave("conflict");
+      if (!data.length) {
+        // An answer can get lost after the write landed. Then the newer version is our own.
+        const { data: stored } = await backend()!.from("kitchens").select("name, doc, version").eq("id", row).maybeSingle();
+        const ours = stored && [{ name, doc }, tried.current].some((e) => e && same(e, { name: stored.name, doc: stored.doc }));
+        if (!ours || stored.version === version.current) return setSave("conflict");
+        version.current = stored.version;
+        return write();
+      }
       version.current = data[0].version;
       if (latest.current === loaded) setSave("saved");
     };
     let retry: ReturnType<typeof setTimeout>;
+    pending.current = write;
     const timer = setTimeout(() => (queue.current = queue.current.then(write)), 700);
     return () => {
       clearTimeout(timer);
       clearTimeout(retry);
     };
   }, [loaded]);
+
+  // Going to another page of the app stores the last edit at once instead of dropping it.
+  useEffect(() => () => {
+    const write = pending.current;
+    if (write) queue.current = queue.current.then(write);
+  }, []);
 
   // Leaving with an edit that is not stored yet asks first, instead of losing it quietly.
   useEffect(() => {

@@ -23,7 +23,7 @@ const SAVED: Record<Save, string> = {
   browser: "Kept in this browser",
   saving: "Saving",
   saved: "Saved",
-  conflict: "Changed in another tab. Reload to see it.",
+  conflict: "Changed in another tab. Save yours as a file in Draw, then reload.",
   offline: "Not saved yet. Trying again.",
 };
 
@@ -146,7 +146,13 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
   return (
     <div className="lights" data-lights={dark ? "off" : "on"}>
       <a className="skip" href="#panel">Skip to the controls</a>
-      <header className="bar glass no-print">
+      <header
+        className="bar glass no-print"
+        onClickCapture={(e) => {
+          const leaving = (e.target as Element).closest("a") && (save === "offline" || save === "conflict");
+          if (leaving && !confirm("Your last changes are not stored. Leave without them?")) e.preventDefault();
+        }}
+      >
         <Brand />
         <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!id} onChange={(e) => rename(e.target.value || "My kitchen")} />
         <div className="row" style={{ flexWrap: "nowrap" }}>
