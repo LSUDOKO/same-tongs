@@ -31,6 +31,11 @@ test("draw a kitchen, confirm a card, share it, and see it go out of date", asyn
   await page.getByRole("button", { name: "Share with the team" }).click();
   const link = await page.getByLabel("Team link").inputValue();
 
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy the link" }).click();
+  await expect(page.getByText("Link copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+
   const server = await (await browser.newContext()).newPage();
   await server.goto(link);
   await server.getByRole("button", { name: "Peanuts" }).click();

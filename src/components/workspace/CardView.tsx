@@ -94,6 +94,12 @@ export function CardView({ id, name, doc, present, allergen, settled, onPick }: 
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
         )}
+        {link && (
+          <div className="row">
+            <button type="button" className="btn quiet small" onClick={() => navigator.clipboard.writeText(link).then(() => setSay("Link copied."), () => setSay("Select the link above and copy it."))}>Copy the link</button>
+            <a className="btn quiet small" href={link} target="_blank" rel="noreferrer">See what the team sees</a>
+          </div>
+        )}
         {say && <p role="status" className="fine">{say}</p>}
       </form>
     </>

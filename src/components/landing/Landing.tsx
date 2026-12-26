@@ -220,7 +220,7 @@ export function Landing() {
           <img className="wave" src="/art/pinch.webp" alt="" loading="lazy" />
         </section>
       </main>
-      <footer className="wrap row spread-apart"><Brand /><p className="fine">Same Tongs shows routes through what you drew. It is not a food test and not medical advice.</p><a className="fine" href="https://github.com/LSUDOKO/same-tongs">Source code</a></footer>
+      <footer className="wrap row spread-apart"><Brand /><p className="fine">Same Tongs shows routes through what you drew. It is not a food test and not medical advice.</p><nav className="row" aria-label="More"><Link className="fine" href="/privacy">What we keep</Link><a className="fine" href="https://github.com/LSUDOKO/same-tongs">Source code</a></nav></footer>
     </div>
   );
 }
