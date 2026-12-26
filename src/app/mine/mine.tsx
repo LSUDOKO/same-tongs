@@ -8,6 +8,7 @@ import { SignIn } from "@/components/SignIn";
 import type { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
 import { backend } from "@/lib/backend";
+import { readSample } from "@/lib/use-kitchen";
 import { useSession } from "@/lib/use-session";
 
 type Row = { id: string; name: string; updated_at: string; revision: number; cards: { confirmed_at: string; revision: number }[] };
@@ -76,7 +77,7 @@ export function Mine() {
               <h1 style={{ fontSize: "clamp(2.2rem, 5vw, 3.4rem)" }}>My kitchens</h1>
               <div className="row">
                 <button type="button" className="btn solid" onClick={() => create("My kitchen", STARTER)}>Draw a new kitchen</button>
-                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", SAMPLE)}>Copy the sample</button>
+                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", readSample())}>Copy the sample</button>
               </div>
             </div>
             {say && <p role="alert" className="error">{say}</p>}

@@ -13,7 +13,8 @@ export type Loaded =
 const SAMPLE_KEY = "same-tongs:sample";
 const HISTORY = 60;
 
-function readSample(): Kitchen {
+/** The sample cafe as this visitor left it. */
+export function readSample(): Kitchen {
   try {
     const kept = Kitchen.safeParse(JSON.parse(localStorage.getItem(SAMPLE_KEY) ?? "null"));
     return kept.success ? kept.data : SAMPLE;
