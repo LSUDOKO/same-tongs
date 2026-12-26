@@ -1,4 +1,4 @@
-import { type Allergen, type Item, type Job, type Kitchen, type Step } from "./kitchen";
+import { ALLERGEN_IDS, type Allergen, type Item, type Job, type Kitchen, type Step } from "./kitchen";
 import { contains, reachedDishes, spread } from "./spread";
 
 export type Change =
@@ -68,16 +68,19 @@ export function candidates(k: Kitchen, allergen: Allergen): Change[] {
 
 const COST = { swap: 0, second: 1, wash: 2 } as const;
 
-/** Every single change that frees at least one dish and reaches no new one, best first. */
+/** Every candidate that frees at least one dish and opens no new route for any allergen, best first. */
 export function rank(k: Kitchen, allergen: Allergen): Outcome[] {
   const reached = (kitchen: Kitchen) => reachedDishes(kitchen, spread(kitchen, contains(kitchen, allergen)));
   const before = reached(k);
+  const others = ALLERGEN_IDS.filter((a) => a !== allergen && contains(k, a).length > 0);
+  const routes = (kitchen: Kitchen) => others.flatMap((a) => reachedDishes(kitchen, spread(kitchen, contains(kitchen, a))).map((d) => `${a}/${d}`));
+  const known = new Set(routes(k));
   return candidates(k, allergen)
     .map((change) => {
       const left = reached(apply(k, change, allergen));
       return { change, left, freed: before.filter((d) => !left.includes(d)) };
     })
-    .filter((o) => o.freed.length > 0 && o.left.every((d) => before.includes(d)))
+    .filter((o) => o.freed.length > 0 && o.left.every((d) => before.includes(d)) && routes(apply(k, o.change, allergen)).every((r) => known.has(r)))
     .sort((a, b) => b.freed.length - a.freed.length || COST[a.change.do] - COST[b.change.do]);
 }
 

@@ -40,3 +40,20 @@ test("every change leaves a valid kitchen, and every freed dish is free when act
   }
   expect(freed).toBeGreaterThan(50);
 });
+
+test("a change that opens a route for another allergen is never offered", () => {
+  const tool = (id: string) => ({ id, name: id, kind: "board" as const, washable: true, x: 0.5, y: 0.5 });
+  const on = (...ids: string[]) => ids.map((a) => ({ do: "touch" as const, a, b: "food" }));
+  const k = Kitchen.parse({
+    items: ["board", "nut-tub", "cheese-tub"].map(tool),
+    jobs: [
+      { id: "nuts", name: "Chop nuts", phase: "prep", allergens: ["peanut"], steps: on("board", "nut-tub") },
+      { id: "cheese", name: "Cut cheese", phase: "prep", allergens: ["milk"], steps: on("board", "cheese-tub") },
+      { id: "satay", name: "Satay", phase: "dish", allergens: ["peanut"], steps: on("nut-tub") },
+      { id: "toast", name: "Toast", phase: "dish", allergens: ["milk"], steps: on("cheese-tub") },
+    ],
+  });
+  expect(candidates(k, "peanut")).toContainEqual({ do: "swap", first: "nuts", second: "cheese" });
+  expect(rank(k, "peanut").length).toBeGreaterThan(0);
+  expect(rank(k, "peanut").map((o) => o.change.do)).not.toContain("swap");
+});
