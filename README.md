@@ -21,7 +21,7 @@ nobody could see it. Sources for every number are in [docs/evidence.md](docs/evi
 | --- | --- |
 | **Draw** | Put tools where they live. Tap what each dish touches, in order. |
 | **Spread** | Pick an allergen and the lights go off. Everything it can reach glows, and any dish shows its route. |
-| **Fix** | Every second tool, full wash and swapped morning job is tried. The one that frees the most dishes comes first, with its price. |
+| **Fix** | Second tools, full washes and swapped morning jobs are tried one at a time. The one that frees the most dishes comes first, with its price. A change that opens a route for any allergen is left out. |
 | **Blacklight** | A check for the real kitchen with washable UV powder. A tool that glows but is dark in the drawing points at a touch nobody drew. |
 | **Card** | One card for the pass, on paper or on a phone. It says when the kitchen has changed since it was confirmed. |
 

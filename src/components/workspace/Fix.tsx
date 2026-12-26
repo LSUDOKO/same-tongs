@@ -31,10 +31,10 @@ export function Fix({ doc, allergen, present, onPick, onKeep }: Props) {
   return (
     <>
       <h1 style={{ fontSize: "1.7rem" }}>
-        {ranked.length ? `${reached.length} ${reached.length === 1 ? "dish" : "dishes"} to free. Start here.` : "No single change frees a dish"}
+        {ranked.length ? `${reached.length} ${reached.length === 1 ? "dish" : "dishes"} to free. Start here.` : "None of the changes we tried frees a dish"}
       </h1>
       {ranked.length ? (
-        <p className="fine">Every second tool, full wash and swapped morning job was tried, one at a time.</p>
+        <p className="fine">We tried second tools, full washes after a job and swapped morning jobs, one at a time. A change that opens a new route is left out.</p>
       ) : (
         <p>Every route here has another one behind it. Remove one route in Draw, or add a full wash, then look again.</p>
       )}
