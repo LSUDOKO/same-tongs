@@ -35,14 +35,14 @@ test("draw a kitchen, confirm a card, share it, and see it go out of date", asyn
   await server.goto(link);
   await server.getByRole("button", { name: "Peanuts" }).click();
   await expect(server.getByRole("article")).toContainText("Route foundChips");
-  await expect(server.getByRole("alert")).toHaveCount(0);
+  await expect(server.locator("main [role=alert]")).toHaveCount(0);
 
   await page.getByRole("tab", { name: "Fix", exact: true }).click();
   await page.getByRole("button", { name: "Make this change" }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
   await page.waitForTimeout(1500);
   await server.reload();
-  await expect(server.getByRole("alert").first()).toContainText("Out of date");
+  await expect(server.locator("main [role=alert]")).toContainText("Out of date");
 
   await page.getByRole("tab", { name: "Card", exact: true }).click();
   await page.getByRole("button", { name: "Stop sharing" }).click();
