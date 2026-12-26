@@ -42,8 +42,8 @@ It never calls a dish safe. It says "route found", or "no route found in what yo
 | Check | What it compares |
 | --- | --- |
 | `npm test` | The engine against a separate simulation of every possible day, on random kitchens |
-| `npm run test:db` | Postgres against the engine on 1,000 random kitchens, and who can read or change what |
-| `npm run test:e2e` | The real pages in a browser, on a desktop and a phone, with accounts, a shared card and two tabs open |
+| `npm run test:db` | Postgres against the engine on 1,000 random kitchens, who can read or change what, and two tabs saving at once |
+| `npm run test:e2e` | The real pages in a browser, on a desktop and a phone, including sign-up, saving and a shared card |
 
 ## Run it
 

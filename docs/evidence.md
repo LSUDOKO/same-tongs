@@ -1,7 +1,7 @@
 # Evidence
 
 What is known about allergens on shared tools, and where each figure comes from.
-Every number in the app, the film and the article is in this table.
+Every research figure used in the app, the film and the article is in this table.
 
 | Finding | Source |
 | --- | --- |
