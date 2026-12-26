@@ -112,3 +112,42 @@ test("arrow keys walk through the views", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("tab", { name: "Card" })).toBeFocused();
 });
+
+test("marks do not follow you to another dish", async ({ page }) => {
+  await tab(page, "Blacklight");
+  await page.locator('.tool[data-id="cloth"]').click();
+  await expect(page.getByText("Side towel glowed, and nothing you drew explains it.")).toBeVisible();
+  await page.locator('.plate[data-id="brownie"]').click();
+  await expect(page.locator('.tool[data-id="cloth"]')).toHaveAttribute("aria-label", /not looked at/);
+});
+
+test("a job that is full says so instead of dropping the touch", async ({ page }) => {
+  await tab(page, "Draw");
+  await page.locator('.plate[data-id="chips"]').click();
+  const steps = page.getByRole("list", { name: "Steps of Chips" }).getByRole("listitem");
+  const tongs = page.locator('.tool[data-id="tongs"]');
+  for (let n = await steps.count(); n < 24; n++) {
+    await tongs.click();
+    await expect(steps).toHaveCount(n + 1);
+  }
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+  await tongs.click();
+  await expect(page.locator("main [role=alert]")).toContainText("up to 24 steps");
+  await expect(steps).toHaveCount(24);
+  await page.reload();
+  await tab(page, "Draw");
+  await page.locator('.plate[data-id="chips"]').click();
+  await expect(steps).toHaveCount(24);
+});
+
+test("focus follows the answer when the pressed button goes away", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard");
+  await page.locator("#view").getByRole("button", { name: "Peanuts" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "dishes can pick up peanuts" })).toBeFocused();
+  await expect(page.getByText("Peanuts can reach 6 dishes")).toBeVisible();
+  await page.locator("#view").getByRole("button", { name: "Chips" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Chips" })).toBeFocused();
+  await expect(page.locator('.plate[data-id="chips"]')).toHaveAttribute("aria-pressed", "true");
+});

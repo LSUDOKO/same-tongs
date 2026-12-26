@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ALLERGENS, type Allergen, type Kitchen } from "@/engine/kitchen";
 import { backend } from "@/lib/backend";
-import { cardOf, type CardResult, type PassCard as Card } from "@/lib/card";
+import { cardOf, sameCard, type CardResult, type PassCard as Card } from "@/lib/card";
 import { PassCard } from "../PassCard";
 import { qrImage } from "@/lib/qr";
 
@@ -46,7 +46,7 @@ export function CardView({ id, name, doc, present, allergen, settled, onPick }: 
   if (!allergen) return <><h1 style={{ fontSize: "2rem" }}>A card for the pass</h1><p>Tick an allergen on a dish in Draw. The card fills itself in.</p></>;
 
   const live = cardOf(doc);
-  const card: Card | null = row && { ...row, stale: row.revision !== revision };
+  const card: Card | null = row && { ...row, stale: row.revision !== revision || !sameCard(row.result, live) };
   const link = token && `${location.origin}/pass#${token}`;
 
   const confirm = async (e: FormEvent) => {
@@ -61,7 +61,9 @@ export function CardView({ id, name, doc, present, allergen, settled, onPick }: 
     if (error) return setSay("That did not save. Check your connection and try again.");
     setRow(data as Row);
     setRevision((data as Row).revision);
-    setSay("Confirmed. The team sees this card now.");
+    setSay(sameCard((data as Row).result, live)
+      ? "Confirmed. The team sees this card now."
+      : "The stored drawing is not the one on this screen. Reload the page, check it and confirm again.");
   };
   const share = async () => {
     setBusy(true);

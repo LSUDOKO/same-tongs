@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
 import { backend } from "./backend";
+import { same } from "./same";
 
 export type Save = "browser" | "saving" | "saved" | "conflict" | "offline";
 export type Loaded =
   | { state: "loading" | "missing" | "unreachable" }
-  | { state: "ready"; id: string | null; name: string; doc: Kitchen; past: Kitchen[] };
+  | Ready;
+type Ready = { state: "ready"; id: string | null; name: string; doc: Kitchen; past: Kitchen[] };
 
 const SAMPLE_KEY = "same-tongs:sample";
 const HISTORY = 60;
@@ -33,6 +35,9 @@ export function useKitchen(id: string | null) {
   const dirty = useRef(false);
   const queue = useRef(Promise.resolve());
   const latest = useRef(loaded);
+  /** The write that has not landed yet, and what the last failed one tried to store. */
+  const pending = useRef<(() => Promise<void>) | null>(null);
+  const tried = useRef<{ name: string; doc: Kitchen } | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -66,25 +71,43 @@ export function useKitchen(id: string | null) {
     const { id: row, name, doc } = loaded;
     // Saves run one after another, so a slow one is never mistaken for another tab's edit.
     const write = async (): Promise<void> => {
-      const { data, error } = await backend()!
-        .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
-      if (error) {
+      pending.current = null;
+      const later = () => {
+        tried.current = { name, doc };
+        if (latest.current === loaded) pending.current = write;
         setSave("offline");
         // Keep trying this version until it lands or a newer edit takes over.
         retry = setTimeout(() => latest.current === loaded && (queue.current = queue.current.then(write)), 8000);
-        return;
+      };
+      const { data, error } = await backend()!
+        .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
+      if (error) return later();
+      if (!data.length) {
+        // An answer can get lost after the write landed. Then the newer version is our own.
+        const { data: stored, error: lost } = await backend()!.from("kitchens").select("name, doc, version").eq("id", row).maybeSingle();
+        if (lost) return later();
+        const ours = stored && [{ name, doc }, tried.current].some((e) => e && same(e, { name: stored.name, doc: stored.doc }));
+        if (!ours || stored.version === version.current) return setSave("conflict");
+        version.current = stored.version;
+        return write();
       }
-      if (!data.length) return setSave("conflict");
       version.current = data[0].version;
       if (latest.current === loaded) setSave("saved");
     };
     let retry: ReturnType<typeof setTimeout>;
+    pending.current = write;
     const timer = setTimeout(() => (queue.current = queue.current.then(write)), 700);
     return () => {
       clearTimeout(timer);
       clearTimeout(retry);
     };
   }, [loaded]);
+
+  // Going to another page of the app stores the last edit at once instead of dropping it.
+  useEffect(() => () => {
+    const write = pending.current;
+    if (write) queue.current = queue.current.then(write);
+  }, []);
 
   // Leaving with an edit that is not stored yet asks first, instead of losing it quietly.
   useEffect(() => {
@@ -94,27 +117,27 @@ export function useKitchen(id: string | null) {
     return () => window.removeEventListener("beforeunload", ask);
   }, [save]);
 
-  const touched = useCallback(() => {
+  const [refused, setRefused] = useState(false);
+  /** The one way in for every edit. A drawing that could not be stored or opened again is refused. */
+  const put = useCallback((next: (l: Ready) => Ready) => {
+    const now = latest.current;
+    if (now.state !== "ready") return false;
+    const then = next(now);
+    if (then === now) return false;
+    const fits = Kitchen.safeParse(then.doc).success;
+    setRefused(!fits);
+    if (!fits) return false;
     dirty.current = true;
-    if (id) setSave((now) => (now === "conflict" ? now : "saving"));
+    if (id) setSave((s) => (s === "conflict" ? s : "saving"));
+    latest.current = then;
+    setLoaded(then);
+    return true;
   }, [id]);
 
-  const change = useCallback((next: (k: Kitchen) => Kitchen, remember = true) => {
-    touched();
-    setLoaded((l) =>
-      l.state === "ready" ? { ...l, doc: next(l.doc), past: remember ? [...l.past.slice(1 - HISTORY), l.doc] : l.past } : l,
-    );
-  }, [touched]);
+  const change = useCallback((next: (k: Kitchen) => Kitchen, remember = true) =>
+    put((l) => ({ ...l, doc: next(l.doc), past: remember ? [...l.past.slice(1 - HISTORY), l.doc] : l.past })), [put]);
+  const undo = useCallback(() => void put((l) => (l.past.length ? { ...l, doc: l.past.at(-1)!, past: l.past.slice(0, -1) } : l)), [put]);
+  const rename = useCallback((name: string) => void put((l) => ({ ...l, name })), [put]);
 
-  const undo = useCallback(() => {
-    touched();
-    setLoaded((l) => (l.state === "ready" && l.past.length ? { ...l, doc: l.past.at(-1)!, past: l.past.slice(0, -1) } : l));
-  }, [touched]);
-
-  const rename = useCallback((name: string) => {
-    touched();
-    setLoaded((l) => (l.state === "ready" ? { ...l, name } : l));
-  }, [touched]);
-
-  return { loaded, save, change, undo, rename };
+  return { loaded, save, refused, change, undo, rename };
 }

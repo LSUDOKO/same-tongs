@@ -70,10 +70,11 @@ export function Blacklight({ id, doc, dusted, marks, read, setDusted, setMarks, 
             return (
               <div key={`${m.job}/${m.a}/${m.b}`} className="item">
                 <p>Does the {what} touch {m.b === FOOD ? other : `the ${other}`} during <b>{job(m.job).toLowerCase()}</b>?</p>
-                <button type="button" className="btn small solid" style={{ justifySelf: "start" }} onClick={() => onAdd((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === m.job ? { ...j, steps: [...j.steps, { do: "touch", a: m.a, b: m.b }] } : j)) }))}>Yes, add it</button>
+                <button type="button" className="btn small solid" style={{ justifySelf: "start" }} onClick={() => onAdd((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === m.job ? { ...j, steps: [{ do: "touch", a: m.a, b: m.b }, ...j.steps, { do: "touch", a: m.a, b: m.b }] } : j)) }))}>Yes, add it</button>
               </div>
             );
           })}
+          {missing.length > 0 && <p className="fine">A touch is added at the start and at the end of the job, because its place is not known yet. Remove the wrong one in Draw.</p>}
           {read.confirmed.length > 0 && <p><b>Glowed, as drawn:</b> {listed(read.confirmed.map(item))}.</p>}
           {read.darkButRouted.length > 0 && <p><b>Stayed dark:</b> {listed(read.darkButRouted.map(item))}. The route stays. Powder can miss a spot, so dark proves nothing.</p>}
           {read.unchecked.length > 0 && <p className="fine">Not looked at yet: {listed(read.unchecked.map(item))}.</p>}

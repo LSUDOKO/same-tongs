@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
-import { contains, route, spread } from "@/engine/spread";
+import { contains, reachedDishes, route, spread } from "@/engine/spread";
 import { useKitchen, type Save } from "@/lib/use-kitchen";
 import { Bench, type Answer } from "../Bench";
 import { Brand } from "../Logo";
@@ -23,16 +23,16 @@ const SAVED: Record<Save, string> = {
   browser: "Kept in this browser",
   saving: "Saving",
   saved: "Saved",
-  conflict: "Changed in another tab. Reload to see it.",
+  conflict: "Changed in another tab. Save yours as a file in Draw, then reload.",
   offline: "Not saved yet. Trying again.",
 };
 
 export default function Workspace() {
   const params = useSearchParams();
   const id = params.get("id");
-  const { loaded, save, change, undo, rename } = useKitchen(id);
+  const { loaded, save, refused, change, undo, rename } = useKitchen(id);
   if (loaded.state !== "ready") return <Waiting state={loaded.state} />;
-  return <Room key={loaded.id} {...{ save, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
+  return <Room key={loaded.id} {...{ save, refused, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
 }
 
 function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
@@ -62,27 +62,31 @@ type Room = {
   name: string;
   doc: Kitchen;
   save: Save;
+  refused: boolean;
   canUndo: boolean;
-  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => void;
+  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => boolean;
   undo: () => void;
   rename: (name: string) => void;
 };
 
-function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
+function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: Room) {
   const present = ALLERGEN_IDS.filter((a) => contains(doc, a).length > 0);
   const [tab, setTab] = useState<Tab>(id && !doc.jobs.length ? "draw" : "spread");
   const [wanted, setAllergen] = useState<Allergen | null>(null);
   const [dish, setDish] = useState<string | null>(null);
   const [job, setJob] = useState<string | null>(doc.jobs[0]?.id ?? null);
   const [mode, setMode] = useState<Mode>("food");
-  const [first, setFirst] = useState<string | null>(null);
+  const [firstTool, setFirst] = useState<string | null>(null);
   const [wantedDust, setDusted] = useState<string | null>(null);
-  const [marks, setMarks] = useState<Marks>({});
+  const [allMarks, setMarks] = useState<Marks>({});
 
   // Something can be deleted while it is selected, so every selection is checked against the drawing.
   const allergen = wanted && present.includes(wanted) ? wanted : null;
+  const first = doc.items.some((i) => i.id === firstTool) ? firstTool : null;
   const jobOn = doc.jobs.find((j) => j.id === job) ?? doc.jobs[0];
   const dusted = doc.jobs.find((j) => j.id === wantedDust)?.id ?? doc.jobs.find((j) => j.phase === "dish")?.id ?? "";
+  // Marks belong to the dish that was dusted. Without that dish they mean nothing.
+  const marks = useMemo(() => (wantedDust && wantedDust !== dusted ? {} : allMarks), [allMarks, wantedDust, dusted]);
 
   const s = useMemo(() => (allergen ? spread(doc, contains(doc, allergen)) : null), [doc, allergen]);
   const answers = useMemo(() => {
@@ -90,6 +94,7 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
     return new Map(doc.jobs.map((j): [string, Answer] => [j.id, s.sources.has(j.id) ? "holds" : s.food.has(j.id) ? "route" : "none"]));
   }, [doc, s]);
 
+  const count = s ? reachedDishes(doc, s).length : 0;
   const end = s && dish ? s.food.get(dish) : undefined;
   const line = useMemo(() => {
     if (!end || (tab !== "spread" && tab !== "fix")) return [];
@@ -100,18 +105,17 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
 
   const dark = tab === "check" || (allergen !== null && tab !== "draw" && tab !== "card");
   const addStep = (step: Step) => {
-    if (jobOn) change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === jobOn.id && j.steps.length < 24 ? { ...j, steps: [...j.steps, step] } : j)) }));
+    if (jobOn) change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === jobOn.id ? { ...j, steps: [...j.steps, step] } : j)) }));
   };
 
   const onTool = (tool: string) => {
     if (tab === "check") {
-      setMarks((m) => {
-        const next = { ...m };
-        if (!m[tool]) next[tool] = "glow";
-        else if (m[tool] === "glow") next[tool] = "dark";
-        else delete next[tool];
-        return next;
-      });
+      const next = { ...marks };
+      if (!marks[tool]) next[tool] = "glow";
+      else if (marks[tool] === "glow") next[tool] = "dark";
+      else delete next[tool];
+      setDusted(dusted);
+      setMarks(next);
     } else if (tab === "draw" && jobOn) {
       if (mode === "food") addStep({ do: "touch", a: tool, b: FOOD });
       else if (mode === "wash") {
@@ -129,6 +133,17 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
     return s?.tools.has(i.id) ? `${i.name}, reached` : i.name;
   };
 
+  // A press can remove the button that was pressed. Then focus moves to the new heading, not to nowhere.
+  const settled = useRef(false);
+  useEffect(() => {
+    const title = document.querySelector<HTMLElement>("#view h1");
+    if (settled.current && title && document.activeElement === document.body) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    settled.current = true;
+  }, [allergen, dish, doc, tab]);
+
   // The browser keeps its own undo while somebody is typing.
   useEffect(() => {
     const press = (e: globalThis.KeyboardEvent) => {
@@ -145,7 +160,13 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
   return (
     <div className="lights" data-lights={dark ? "off" : "on"}>
       <a className="skip" href="#panel">Skip to the controls</a>
-      <header className="bar glass no-print">
+      <header
+        className="bar glass no-print"
+        onClickCapture={(e) => {
+          const leaving = (e.target as Element).closest("a") && (save === "offline" || save === "conflict");
+          if (leaving && !confirm("Your last changes are not stored. Leave without them?")) e.preventDefault();
+        }}
+      >
         <Brand />
         <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!id} onChange={(e) => rename(e.target.value || "My kitchen")} />
         <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -185,22 +206,26 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
             onMove={tab === "draw" ? (tool, x, y) => change((k) => ({ ...k, items: k.items.map((i) => (i.id === tool ? { ...i, x, y } : i)) }), false) : undefined}
             onDish={(d) => {
               if (tab === "draw") setJob(d);
-              else if (tab === "check") setDusted(d);
+              else if (tab === "check") {
+                setDusted(d);
+                if (d !== dusted) setMarks({});
+              }
               else setDish(d === dish ? null : d);
             }}
           />
-          <p className="fine">
+          <p className="fine" role="status">
             {tab === "draw"
               ? "Drag tools to where they live, or use the arrow keys. Tap one to add it to the job you are drawing."
               : tab === "check"
                 ? "Tap a tool once if it glows, twice if it stays dark."
                 : allergen
-                  ? "Lights off. The powder shows everything the allergen can reach. Tap a dish to see its route."
+                  ? `Lights off. ${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
                   : "Pick an allergen to turn the lights off."}
           </p>
         </div>
 
         <div className="stack" id="panel" tabIndex={-1}>
+          {refused && <p className="notice no-print" role="alert">That was not added. One job holds up to 24 steps, and one kitchen up to 60 tools and 80 dishes and jobs.</p>}
           <div className="tabs glass no-print" role="tablist" aria-label="Views">
             {(Object.keys(TABS) as Tab[]).map((t) => (
               <button
