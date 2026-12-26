@@ -86,7 +86,7 @@ button { cursor: pointer; }
     inset 0 -12px 24px rgb(29 18 48 / 0.05),
     0 18px 44px rgb(29 18 48 / 0.14);
 }
-[data-lights="off"] .glass {
+[data-lights="off"] .glass, .glass[data-lights="off"] {
   background:
     radial-gradient(120% 90% at var(--gx, 30%) var(--gy, 0%), rgb(255 255 255 / 0.16), transparent 55%),
     linear-gradient(180deg, var(--panel), color-mix(in srgb, var(--panel) 45%, transparent));
@@ -270,3 +270,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
+
+/* Missing page and failure page */
+.lost { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 18px; padding: 24px; text-align: center; }
+.lost img { height: min(38svh, 340px); width: auto; }
