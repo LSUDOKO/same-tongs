@@ -77,12 +77,14 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
   const [mode, setMode] = useState<Mode>("food");
   const [first, setFirst] = useState<string | null>(null);
   const [wantedDust, setDusted] = useState<string | null>(null);
-  const [marks, setMarks] = useState<Marks>({});
+  const [allMarks, setMarks] = useState<Marks>({});
 
   // Something can be deleted while it is selected, so every selection is checked against the drawing.
   const allergen = wanted && present.includes(wanted) ? wanted : null;
   const jobOn = doc.jobs.find((j) => j.id === job) ?? doc.jobs[0];
   const dusted = doc.jobs.find((j) => j.id === wantedDust)?.id ?? doc.jobs.find((j) => j.phase === "dish")?.id ?? "";
+  // Marks belong to the dish that was dusted. Without that dish they mean nothing.
+  const marks = useMemo(() => (wantedDust && wantedDust !== dusted ? {} : allMarks), [allMarks, wantedDust, dusted]);
 
   const s = useMemo(() => (allergen ? spread(doc, contains(doc, allergen)) : null), [doc, allergen]);
   const answers = useMemo(() => {
@@ -105,13 +107,12 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
 
   const onTool = (tool: string) => {
     if (tab === "check") {
-      setMarks((m) => {
-        const next = { ...m };
-        if (!m[tool]) next[tool] = "glow";
-        else if (m[tool] === "glow") next[tool] = "dark";
-        else delete next[tool];
-        return next;
-      });
+      const next = { ...marks };
+      if (!marks[tool]) next[tool] = "glow";
+      else if (marks[tool] === "glow") next[tool] = "dark";
+      else delete next[tool];
+      setDusted(dusted);
+      setMarks(next);
     } else if (tab === "draw" && jobOn) {
       if (mode === "food") addStep({ do: "touch", a: tool, b: FOOD });
       else if (mode === "wash") {
@@ -185,7 +186,10 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
             onMove={tab === "draw" ? (tool, x, y) => change((k) => ({ ...k, items: k.items.map((i) => (i.id === tool ? { ...i, x, y } : i)) }), false) : undefined}
             onDish={(d) => {
               if (tab === "draw") setJob(d);
-              else if (tab === "check") setDusted(d);
+              else if (tab === "check") {
+                setDusted(d);
+                if (d !== dusted) setMarks({});
+              }
               else setDish(d === dish ? null : d);
             }}
           />

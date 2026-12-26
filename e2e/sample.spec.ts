@@ -112,3 +112,11 @@ test("arrow keys walk through the views", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("tab", { name: "Card" })).toBeFocused();
 });
+
+test("marks do not follow you to another dish", async ({ page }) => {
+  await tab(page, "Blacklight");
+  await page.locator('.tool[data-id="cloth"]').click();
+  await expect(page.getByText("Side towel glowed, and nothing you drew explains it.")).toBeVisible();
+  await page.locator('.plate[data-id="brownie"]').click();
+  await expect(page.locator('.tool[data-id="cloth"]')).toHaveAttribute("aria-label", /not looked at/);
+});
