@@ -8,7 +8,7 @@ import { backend } from "@/lib/backend";
 import type { PassCard as Card } from "@/lib/card";
 
 type Shared = { kitchen: string; card: Card | null };
-type State = { at: "loading" } | { at: "gone" } | { at: "unreachable" } | { at: "ready"; shared: Shared };
+type State = { at: "loading" } | { at: "gone" } | { at: "unreachable" } | { at: "ready"; shared: Shared; unsure?: boolean };
 
 /**
  * What a server sees on a phone. The key is after the # in the link, so it is never sent to
@@ -25,15 +25,18 @@ export function Pass() {
       const answer = token && (await backend()?.rpc("shared_card", { token }));
       if (!live) return;
       if (!token) setState({ at: "gone" });
-      else if (!answer || answer.error) setState((s) => (s.at === "ready" ? s : { at: "unreachable" }));
+      else if (!answer || answer.error) setState((s) => (s.at === "ready" ? { ...s, unsure: true } : { at: "unreachable" }));
       else setState(answer.data ? { at: "ready", shared: answer.data as Shared } : { at: "gone" });
     };
     void load();
+    // A tablet can stay open on the pass all day, so it looks again every minute.
+    const timer = setInterval(() => again(), 60_000);
     const again = () => document.visibilityState === "visible" && void load();
     document.addEventListener("visibilitychange", again);
     window.addEventListener("hashchange", load);
     return () => {
       live = false;
+      clearInterval(timer);
       document.removeEventListener("visibilitychange", again);
       window.removeEventListener("hashchange", load);
     };
@@ -51,6 +54,7 @@ export function Pass() {
         {state.at === "gone" && <><h1 style={{ fontSize: "2rem" }}>This card is not shared any more</h1><p>Ask the kitchen for a new link. Until then, ask them about every allergy.</p></>}
         {state.at === "unreachable" && <><h1 style={{ fontSize: "2rem" }}>We cannot reach the card</h1><p>Ask the kitchen directly. Do not guess.</p></>}
         {shared && !shared.card && <><h1 style={{ fontSize: "2rem" }}>{shared.kitchen}</h1><p>Nobody has confirmed a card yet. Ask the kitchen directly.</p></>}
+        {state.at === "ready" && state.unsure && <p className="stale" role="alert">We could not check for changes. Ask the kitchen before you rely on this card.</p>}
         {shared?.card && (
           <>
             <h1 className="no-print" style={{ fontSize: "clamp(1.8rem, 7vw, 2.6rem)" }}>What is the guest allergic to?</h1>

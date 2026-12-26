@@ -42,6 +42,11 @@ test("draw a kitchen, confirm a card, share it, and see it go out of date", asyn
   await expect(server.getByRole("article")).toContainText("Route foundChips");
   await expect(server.locator("main [role=alert]")).toHaveCount(0);
 
+  await server.context().setOffline(true);
+  await server.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(server.locator("main [role=alert]")).toContainText("We could not check for changes");
+  await server.context().setOffline(false);
+
   await page.getByRole("tab", { name: "Fix", exact: true }).click();
   await page.getByRole("button", { name: "Make this change" }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
