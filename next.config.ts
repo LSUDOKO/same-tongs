@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? "",
   },
   poweredByHeader: false,
+  agentRules: false,
   async headers() {
     return [
       {
