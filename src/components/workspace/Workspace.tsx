@@ -203,7 +203,18 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
         <div className="stack" id="panel" tabIndex={-1}>
           <div className="tabs glass no-print" role="tablist" aria-label="Views">
             {(Object.keys(TABS) as Tab[]).map((t) => (
-              <button key={t} type="button" role="tab" id={`tab-${t}`} aria-controls="view" aria-selected={tab === t} className="chip" onClick={() => setTab(t)}>
+              <button
+                key={t} type="button" role="tab" id={`tab-${t}`} aria-controls="view" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} className="chip"
+                onClick={() => setTab(t)}
+                onKeyDown={(e) => {
+                  const all = Object.keys(TABS) as Tab[];
+                  const to = { ArrowRight: all[(all.indexOf(t) + 1) % all.length], ArrowLeft: all.at(all.indexOf(t) - 1)!, Home: all[0], End: all.at(-1)! }[e.key];
+                  if (!to) return;
+                  e.preventDefault();
+                  setTab(to);
+                  document.getElementById(`tab-${to}`)?.focus();
+                }}
+              >
                 {TABS[t]}
               </button>
             ))}

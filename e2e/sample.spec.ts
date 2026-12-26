@@ -102,3 +102,13 @@ test("the undo key takes back a change", async ({ page }) => {
   await page.keyboard.press("Control+z");
   await expect(page.getByRole("heading", { name: "6 dishes to free. Start here." })).toBeVisible();
 });
+
+test("arrow keys walk through the views", async ({ page }) => {
+  await page.getByRole("tab", { name: "Spread" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Fix" })).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Fix" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Card" })).toBeFocused();
+});
