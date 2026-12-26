@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Same Tongs",
+  title: { default: "Same Tongs", template: "%s | Same Tongs" },
   description: "See how an allergen travels through your kitchen, and the one change that stops it.",
 };
 
