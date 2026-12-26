@@ -1,7 +1,7 @@
 # Security
 
 Found a way to read or change a kitchen that is not yours, or to make a card say something the drawing does not?
-Please report it privately through **Security > Report a vulnerability** on this repository. Do not open an issue.
+Please open an issue that says only that you have a security report, with no details. We will arrange a private way to send them.
 
 ## What protects a kitchen
 
