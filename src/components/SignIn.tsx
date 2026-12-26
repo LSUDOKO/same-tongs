@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { backend } from "@/lib/backend";
 
@@ -46,7 +47,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
   return (
     <form className="panel glass stack" onSubmit={submit} style={{ maxWidth: 440, width: "100%" }}>
       <h1 style={{ fontSize: "2.1rem" }}>{COPY[mode].title}</h1>
-      {mode === "new" && <p>Your drawing is private to your account. It is free while we test it.</p>}
+      {mode === "new" && <p>Your drawing is private to your account. It is free while we test it. <Link href="/privacy">What we keep</Link></p>}
       <label className="field">Email<input name="email" type="email" autoComplete="email" required /></label>
       {mode !== "forgot" && (
         <label className="field">Password<input name="password" type="password" minLength={8} maxLength={128} autoComplete={mode === "new" ? "new-password" : "current-password"} required /></label>
