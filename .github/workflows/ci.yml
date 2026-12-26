@@ -6,7 +6,7 @@ permissions: { contents: read }
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -16,3 +16,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The sample cafe needs no backend, so the runner can try it in a real browser.
+      - name: Browser tests
+        run: |
+          npx next start --hostname localhost -p 3000 &
+          timeout 30 bash -c 'until curl -sf localhost:3000 >/dev/null; do sleep 1; done'
+          npx playwright test sample landing accessibility
