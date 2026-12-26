@@ -1,0 +1,209 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { readCheck, type Marks } from "@/engine/blacklight";
+import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
+import { contains, route, spread } from "@/engine/spread";
+import { useKitchen, type Save } from "@/lib/use-kitchen";
+import { Bench, type Answer } from "../Bench";
+import { Brand } from "../Logo";
+import { Blacklight } from "./Blacklight";
+import { CardView } from "./CardView";
+import { Draw, type Mode } from "./Draw";
+import { Fix } from "./Fix";
+import { SpreadView } from "./SpreadView";
+
+const TABS = { spread: "Spread", fix: "Fix", draw: "Draw", check: "Blacklight", card: "Card" } as const;
+type Tab = keyof typeof TABS;
+
+const SAVED: Record<Save, string> = {
+  browser: "Kept in this browser",
+  saving: "Saving",
+  saved: "Saved",
+  conflict: "Changed in another tab. Reload to see it.",
+  offline: "Not saved. Trying again on your next change.",
+};
+
+export default function Workspace() {
+  const params = useSearchParams();
+  const id = params.get("id");
+  const { loaded, save, change, undo, rename } = useKitchen(id);
+  if (loaded.state !== "ready") return <Waiting state={loaded.state} />;
+  return <Room key={loaded.id} {...{ save, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
+}
+
+function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
+  const say = {
+    loading: ["Fetching your kitchen", "This takes a few seconds when nobody has used it for a while."],
+    missing: ["No kitchen here", "It may belong to another account, or it was deleted."],
+    unreachable: ["We cannot reach your kitchen right now", "Your drawing is stored. The sample cafe still works."],
+  }[state];
+  return (
+    <main className="lights" style={{ display: "grid", placeItems: "center", padding: 24 }}>
+      <div className="stack" style={{ maxWidth: 460 }} role="status">
+        <h1 style={{ fontSize: "2.4rem" }}>{say[0]}</h1>
+        <p>{say[1]}</p>
+        {state !== "loading" && (
+          <div className="row">
+            <Link className="btn ink" href="/mine">My kitchens</Link>
+            <a className="btn quiet" href="/kitchen">Open the sample cafe</a>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+type Room = {
+  id: string | null;
+  name: string;
+  doc: Kitchen;
+  save: Save;
+  canUndo: boolean;
+  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => void;
+  undo: () => void;
+  rename: (name: string) => void;
+};
+
+function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
+  const present = ALLERGEN_IDS.filter((a) => contains(doc, a).length > 0);
+  const [tab, setTab] = useState<Tab>(id && !doc.jobs.length ? "draw" : "spread");
+  const [wanted, setAllergen] = useState<Allergen | null>(null);
+  const [dish, setDish] = useState<string | null>(null);
+  const [job, setJob] = useState<string | null>(doc.jobs[0]?.id ?? null);
+  const [mode, setMode] = useState<Mode>("food");
+  const [first, setFirst] = useState<string | null>(null);
+  const [wantedDust, setDusted] = useState<string | null>(null);
+  const [marks, setMarks] = useState<Marks>({});
+
+  // Something can be deleted while it is selected, so every selection is checked against the drawing.
+  const allergen = wanted && present.includes(wanted) ? wanted : null;
+  const jobOn = doc.jobs.find((j) => j.id === job) ?? doc.jobs[0];
+  const dusted = doc.jobs.find((j) => j.id === wantedDust)?.id ?? doc.jobs.find((j) => j.phase === "dish")?.id ?? "";
+
+  const s = useMemo(() => (allergen ? spread(doc, contains(doc, allergen)) : null), [doc, allergen]);
+  const answers = useMemo(() => {
+    if (!s) return undefined;
+    return new Map(doc.jobs.map((j): [string, Answer] => [j.id, s.sources.has(j.id) ? "holds" : s.food.has(j.id) ? "route" : "none"]));
+  }, [doc, s]);
+
+  const end = s && dish ? s.food.get(dish) : undefined;
+  const line = useMemo(() => {
+    if (!end || (tab !== "spread" && tab !== "fix")) return [];
+    const dishes = new Set(doc.jobs.filter((j) => j.phase === "dish").map((j) => j.id));
+    const stops = route(end).flatMap((h) => (h.on === FOOD ? (dishes.has(h.job) ? [h.job] : []) : [h.on]));
+    return stops.filter((e, i) => e !== stops[i - 1]);
+  }, [end, doc, tab]);
+
+  const dark = tab === "check" || (allergen !== null && tab !== "draw" && tab !== "card");
+  const addStep = (step: Step) => {
+    if (jobOn) change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === jobOn.id && j.steps.length < 24 ? { ...j, steps: [...j.steps, step] } : j)) }));
+  };
+
+  const onTool = (tool: string) => {
+    if (tab === "check") {
+      setMarks((m) => {
+        const next = { ...m };
+        if (!m[tool]) next[tool] = "glow";
+        else if (m[tool] === "glow") next[tool] = "dark";
+        else delete next[tool];
+        return next;
+      });
+    } else if (tab === "draw" && jobOn) {
+      if (mode === "food") addStep({ do: "touch", a: tool, b: FOOD });
+      else if (mode === "wash") {
+        if (doc.items.find((i) => i.id === tool)?.washable) addStep({ do: "wash", a: tool });
+      } else if (first && first !== tool) {
+        addStep({ do: "touch", a: first, b: tool });
+        setFirst(null);
+      } else setFirst(first === tool ? null : tool);
+    }
+  };
+
+  const toolLabel = (i: Item) => {
+    if (tab === "check") return `${i.name}: ${marks[i.id] ?? "not looked at"}. Press to change.`;
+    if (tab === "draw") return mode === "wash" ? `Add a full wash of ${i.name}` : `Add a touch with ${i.name}`;
+    return s?.tools.has(i.id) ? `${i.name}, reached` : i.name;
+  };
+
+  const inJob = tab === "draw" && jobOn ? [...new Set(jobOn.steps.flatMap((e) => (e.do === "wash" ? [e.a] : [e.a, e.b])))] : [];
+
+  return (
+    <div className="lights" data-lights={dark ? "off" : "on"}>
+      <a className="skip" href="#panel">Skip to the controls</a>
+      <header className="bar glass no-print">
+        <Brand />
+        <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!id} onChange={(e) => rename(e.target.value || "My kitchen")} />
+        <div className="row" style={{ flexWrap: "nowrap" }}>
+          <span className="fine hide-small" role="status">{SAVED[save]}</span>
+          <button type="button" className="btn quiet small" onClick={undo} disabled={!canUndo}>Undo</button>
+          <Link className="btn ink small" href="/mine">{id ? "My kitchens" : "Draw yours"}</Link>
+        </div>
+      </header>
+
+      <main className="workspace">
+        <div className="stage no-print">
+          <div className="scroller" role="group" aria-label="Which allergen?">
+            {present.length === 0 && <p className="fine" style={{ padding: 10 }}>Tick an allergen on a dish and it will show up here.</p>}
+            {present.map((a) => (
+              <button
+                key={a} type="button" className="chip" aria-pressed={allergen === a}
+                onClick={() => {
+                  setAllergen(allergen === a ? null : a);
+                  setDish(null);
+                  if (tab === "draw") setTab("spread");
+                }}
+              >
+                {ALLERGENS[a]}
+              </button>
+            ))}
+          </div>
+          <Bench
+            kitchen={doc}
+            lit={tab === "check" ? [] : dark && s ? [...s.tools.keys()] : []}
+            answers={dark && tab !== "check" ? answers : undefined}
+            line={line}
+            picked={tab === "draw" ? [...inJob, ...(first ? [first] : []), jobOn?.id ?? ""] : tab === "check" ? [dusted] : dish ? [dish] : []}
+            marks={tab === "check" ? marks : undefined}
+            toolLabel={toolLabel}
+            onTool={onTool}
+            onMove={tab === "draw" ? (tool, x, y) => change((k) => ({ ...k, items: k.items.map((i) => (i.id === tool ? { ...i, x, y } : i)) }), false) : undefined}
+            onDish={(d) => {
+              if (tab === "draw") setJob(d);
+              else if (tab === "check") setDusted(d);
+              else setDish(d === dish ? null : d);
+            }}
+          />
+          <p className="fine">
+            {tab === "draw"
+              ? "Drag tools to where they live. Tap one to add it to the job you are drawing."
+              : tab === "check"
+                ? "Tap a tool once if it glows, twice if it stays dark."
+                : allergen
+                  ? "Lights off. The powder shows everything the allergen can reach. Tap a dish to see its route."
+                  : "Pick an allergen to turn the lights off."}
+          </p>
+        </div>
+
+        <div className="stack" id="panel" tabIndex={-1}>
+          <div className="tabs glass no-print" role="tablist" aria-label="Views">
+            {(Object.keys(TABS) as Tab[]).map((t) => (
+              <button key={t} type="button" role="tab" id={`tab-${t}`} aria-controls="view" aria-selected={tab === t} className="chip" onClick={() => setTab(t)}>
+                {TABS[t]}
+              </button>
+            ))}
+          </div>
+          <section className="panel glass stack" id="view" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+            {tab === "spread" && <SpreadView {...{ doc, allergen, dish, answers }} s={s} onPick={setAllergen} onDish={setDish} present={present} onFix={() => setTab("fix")} />}
+            {tab === "fix" && <Fix {...{ doc, allergen, present }} onPick={setAllergen} onKeep={change} />}
+            {tab === "draw" && <Draw {...{ doc, mode, setMode, change, first }} job={jobOn} onJob={setJob} isSample={!id} />}
+            {tab === "check" && <Blacklight key={id ?? "sample"} {...{ id, doc, dusted, marks, setMarks }} setDusted={setDusted} read={readCheck(doc, dusted, marks)} onAdd={change} />}
+            {tab === "card" && <CardView {...{ id, name, doc, present }} allergen={allergen ?? present[0] ?? null} onPick={setAllergen} settled={save === "saved" || save === "browser"} />}
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
