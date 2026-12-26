@@ -31,7 +31,7 @@ type Props = {
   isSample: boolean;
   setMode: (m: Mode) => void;
   onJob: (id: string) => void;
-  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => void;
+  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => boolean;
 };
 
 export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, change }: Props) {
@@ -52,20 +52,19 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
 
   const addJobs = (lines: string[], phase: Job["phase"]) => {
     const jobs = [...doc.jobs];
-    for (const line of lines.slice(0, 80 - jobs.length)) jobs.push({ id: fresh(jobs, line), name: line.slice(0, 40), phase, allergens: [], steps: [] });
-    if (jobs.length === doc.jobs.length) return;
-    change((k) => ({ ...k, jobs }));
+    for (const line of lines) jobs.push({ id: fresh(jobs, line), name: line.slice(0, 40), phase, allergens: [], steps: [] });
+    if (!lines.length || !change((k) => ({ ...k, jobs }))) return false;
     onJob(jobs[doc.jobs.length].id);
+    return true;
   };
   const addTool = (kind: Kind) => {
-    if (doc.items.length >= 60) return;
     const id = fresh(doc.items, KIND_NAMES[kind]);
     const n = doc.items.length;
-    change((k) => ({
+    const added = change((k) => ({
       ...k,
       items: [...k.items, { id, name: KIND_NAMES[kind], kind, washable: !NEVER_WASHED.includes(kind), x: 0.1 + ((n * 0.21) % 0.8), y: 0.2 + ((n * 0.37) % 0.7) }],
     }));
-    setToolId(id);
+    if (added) setToolId(id);
   };
   const movePrep = (by: -1 | 1) => {
     const at = prep.indexOf(job!);
@@ -147,8 +146,7 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
         <div className="row">
           {(["dish", "prep"] as const).map((phase) => (
             <button key={phase} type="button" className="btn small ink" disabled={!menu.trim()} onClick={() => {
-              addJobs(menu.split("\n").map((l) => l.trim()).filter(Boolean), phase);
-              setMenu("");
+              if (addJobs(menu.split("\n").map((l) => l.trim()).filter(Boolean), phase)) setMenu("");
             }}>
               Add as {phase === "dish" ? "dishes" : "prep jobs"}
             </button>
@@ -205,8 +203,7 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
             e.target.value = "";
             const next = file && file.size < 1_000_000 ? fromFile(await file.text()) : null;
             if (!file) return;
-            if (next) change(() => next);
-            setFileSay(next ? "Opened." : "That file is not a Same Tongs drawing.");
+            setFileSay(next && change(() => next) ? "Opened." : "That file is not a Same Tongs drawing.");
           }} />
         </label>
         {fileSay && <p role="status" className="fine">{fileSay}</p>}

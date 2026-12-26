@@ -120,3 +120,22 @@ test("marks do not follow you to another dish", async ({ page }) => {
   await page.locator('.plate[data-id="brownie"]').click();
   await expect(page.locator('.tool[data-id="cloth"]')).toHaveAttribute("aria-label", /not looked at/);
 });
+
+test("a job that is full says so instead of dropping the touch", async ({ page }) => {
+  await tab(page, "Draw");
+  await page.locator('.plate[data-id="chips"]').click();
+  const steps = page.getByRole("list", { name: "Steps of Chips" }).getByRole("listitem");
+  const tongs = page.locator('.tool[data-id="tongs"]');
+  for (let n = await steps.count(); n < 24; n++) {
+    await tongs.click();
+    await expect(steps).toHaveCount(n + 1);
+  }
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+  await tongs.click();
+  await expect(page.locator("main [role=alert]")).toContainText("up to 24 steps");
+  await expect(steps).toHaveCount(24);
+  await page.reload();
+  await tab(page, "Draw");
+  await page.locator('.plate[data-id="chips"]').click();
+  await expect(steps).toHaveCount(24);
+});

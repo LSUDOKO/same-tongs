@@ -30,9 +30,9 @@ const SAVED: Record<Save, string> = {
 export default function Workspace() {
   const params = useSearchParams();
   const id = params.get("id");
-  const { loaded, save, change, undo, rename } = useKitchen(id);
+  const { loaded, save, refused, change, undo, rename } = useKitchen(id);
   if (loaded.state !== "ready") return <Waiting state={loaded.state} />;
-  return <Room key={loaded.id} {...{ save, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
+  return <Room key={loaded.id} {...{ save, refused, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
 }
 
 function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
@@ -62,25 +62,27 @@ type Room = {
   name: string;
   doc: Kitchen;
   save: Save;
+  refused: boolean;
   canUndo: boolean;
-  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => void;
+  change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => boolean;
   undo: () => void;
   rename: (name: string) => void;
 };
 
-function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
+function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: Room) {
   const present = ALLERGEN_IDS.filter((a) => contains(doc, a).length > 0);
   const [tab, setTab] = useState<Tab>(id && !doc.jobs.length ? "draw" : "spread");
   const [wanted, setAllergen] = useState<Allergen | null>(null);
   const [dish, setDish] = useState<string | null>(null);
   const [job, setJob] = useState<string | null>(doc.jobs[0]?.id ?? null);
   const [mode, setMode] = useState<Mode>("food");
-  const [first, setFirst] = useState<string | null>(null);
+  const [firstTool, setFirst] = useState<string | null>(null);
   const [wantedDust, setDusted] = useState<string | null>(null);
   const [allMarks, setMarks] = useState<Marks>({});
 
   // Something can be deleted while it is selected, so every selection is checked against the drawing.
   const allergen = wanted && present.includes(wanted) ? wanted : null;
+  const first = doc.items.some((i) => i.id === firstTool) ? firstTool : null;
   const jobOn = doc.jobs.find((j) => j.id === job) ?? doc.jobs[0];
   const dusted = doc.jobs.find((j) => j.id === wantedDust)?.id ?? doc.jobs.find((j) => j.phase === "dish")?.id ?? "";
   // Marks belong to the dish that was dusted. Without that dish they mean nothing.
@@ -102,7 +104,7 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
 
   const dark = tab === "check" || (allergen !== null && tab !== "draw" && tab !== "card");
   const addStep = (step: Step) => {
-    if (jobOn) change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === jobOn.id && j.steps.length < 24 ? { ...j, steps: [...j.steps, step] } : j)) }));
+    if (jobOn) change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === jobOn.id ? { ...j, steps: [...j.steps, step] } : j)) }));
   };
 
   const onTool = (tool: string) => {
@@ -211,6 +213,7 @@ function Room({ id, name, doc, save, canUndo, change, undo, rename }: Room) {
         </div>
 
         <div className="stack" id="panel" tabIndex={-1}>
+          {refused && <p className="notice no-print" role="alert">That was not added. One job holds up to 24 steps, and one kitchen up to 60 tools and 80 dishes and jobs.</p>}
           <div className="tabs glass no-print" role="tablist" aria-label="Views">
             {(Object.keys(TABS) as Tab[]).map((t) => (
               <button
