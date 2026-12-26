@@ -72,19 +72,20 @@ export function useKitchen(id: string | null) {
     // Saves run one after another, so a slow one is never mistaken for another tab's edit.
     const write = async (): Promise<void> => {
       pending.current = null;
-      const { data, error } = await backend()!
-        .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
-      if (error) {
+      const later = () => {
         tried.current = { name, doc };
         if (latest.current === loaded) pending.current = write;
         setSave("offline");
         // Keep trying this version until it lands or a newer edit takes over.
         retry = setTimeout(() => latest.current === loaded && (queue.current = queue.current.then(write)), 8000);
-        return;
-      }
+      };
+      const { data, error } = await backend()!
+        .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
+      if (error) return later();
       if (!data.length) {
         // An answer can get lost after the write landed. Then the newer version is our own.
-        const { data: stored } = await backend()!.from("kitchens").select("name, doc, version").eq("id", row).maybeSingle();
+        const { data: stored, error: lost } = await backend()!.from("kitchens").select("name, doc, version").eq("id", row).maybeSingle();
+        if (lost) return later();
         const ours = stored && [{ name, doc }, tried.current].some((e) => e && same(e, { name: stored.name, doc: stored.doc }));
         if (!ours || stored.version === version.current) return setSave("conflict");
         version.current = stored.version;
@@ -122,6 +123,7 @@ export function useKitchen(id: string | null) {
     const now = latest.current;
     if (now.state !== "ready") return false;
     const then = next(now);
+    if (then === now) return false;
     const fits = Kitchen.safeParse(then.doc).success;
     setRefused(!fits);
     if (!fits) return false;
