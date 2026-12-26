@@ -139,3 +139,15 @@ test("a job that is full says so instead of dropping the touch", async ({ page }
   await page.locator('.plate[data-id="chips"]').click();
   await expect(steps).toHaveCount(24);
 });
+
+test("focus follows the answer when the pressed button goes away", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard");
+  await page.locator("#view").getByRole("button", { name: "Peanuts" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "dishes can pick up peanuts" })).toBeFocused();
+  await expect(page.getByText("Peanuts can reach 6 dishes")).toBeVisible();
+  await page.locator("#view").getByRole("button", { name: "Chips" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Chips" })).toBeFocused();
+  await expect(page.locator('.plate[data-id="chips"]')).toHaveAttribute("aria-pressed", "true");
+});

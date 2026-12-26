@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
-import { contains, route, spread } from "@/engine/spread";
+import { contains, reachedDishes, route, spread } from "@/engine/spread";
 import { useKitchen, type Save } from "@/lib/use-kitchen";
 import { Bench, type Answer } from "../Bench";
 import { Brand } from "../Logo";
@@ -94,6 +94,7 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
     return new Map(doc.jobs.map((j): [string, Answer] => [j.id, s.sources.has(j.id) ? "holds" : s.food.has(j.id) ? "route" : "none"]));
   }, [doc, s]);
 
+  const count = s ? reachedDishes(doc, s).length : 0;
   const end = s && dish ? s.food.get(dish) : undefined;
   const line = useMemo(() => {
     if (!end || (tab !== "spread" && tab !== "fix")) return [];
@@ -131,6 +132,17 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
     if (tab === "draw") return mode === "wash" ? `Add a full wash of ${i.name}` : `Add a touch with ${i.name}`;
     return s?.tools.has(i.id) ? `${i.name}, reached` : i.name;
   };
+
+  // A press can remove the button that was pressed. Then focus moves to the new heading, not to nowhere.
+  const settled = useRef(false);
+  useEffect(() => {
+    const title = document.querySelector<HTMLElement>("#view h1");
+    if (settled.current && title && document.activeElement === document.body) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    settled.current = true;
+  }, [allergen, dish, doc, tab]);
 
   // The browser keeps its own undo while somebody is typing.
   useEffect(() => {
@@ -201,13 +213,13 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
               else setDish(d === dish ? null : d);
             }}
           />
-          <p className="fine">
+          <p className="fine" role="status">
             {tab === "draw"
               ? "Drag tools to where they live, or use the arrow keys. Tap one to add it to the job you are drawing."
               : tab === "check"
                 ? "Tap a tool once if it glows, twice if it stays dark."
                 : allergen
-                  ? "Lights off. The powder shows everything the allergen can reach. Tap a dish to see its route."
+                  ? `Lights off. ${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
                   : "Pick an allergen to turn the lights off."}
           </p>
         </div>

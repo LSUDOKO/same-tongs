@@ -154,7 +154,7 @@ export function Bench({ kitchen, lit = [], answers, line = [], picked = [], mark
           {dishes.map((d) => {
             const answer = answers?.get(d.id);
             return (
-              <button key={d.id} type="button" className="plate" data-id={d.id} data-answer={answer} data-lit={answer === "route" || answer === "holds"} data-picked={picked.includes(d.id)} onClick={() => onDish?.(d.id)}>
+              <button key={d.id} type="button" className="plate" data-id={d.id} data-answer={answer} data-lit={answer === "route" || answer === "holds"} data-picked={picked.includes(d.id)} aria-pressed={picked.includes(d.id)} onClick={() => onDish?.(d.id)}>
                 <Sprite art={dishArt(d.name)} initials={initials(d.name)} delay={0.4} />
                 <b>{d.name}</b>
                 {answer && <small>{SAY[answer]}</small>}
