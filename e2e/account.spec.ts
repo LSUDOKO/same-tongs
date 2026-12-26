@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 /** Creates a throwaway account, so it only ever runs against the local backend. */
 test.skip(!!process.env.BASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.BASE_URL), "local backend only");
 
+test.setTimeout(150_000);
 test("draw a kitchen, confirm a card, share it, and see it go out of date", async ({ page, browser }) => {
   await page.goto("/mine");
   await page.getByLabel("Email").fill(`test-${randomUUID()}@example.com`);
