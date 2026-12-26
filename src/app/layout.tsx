@@ -3,6 +3,7 @@ import "./globals.css";
 import "./landing.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://same-tongs.amplify.app"),
   title: { default: "Same Tongs", template: "%s | Same Tongs" },
   description: "See how an allergen travels through your kitchen, and the one change that stops it.",
   openGraph: { type: "website", siteName: "Same Tongs", title: "The chips have no nuts in them. The tongs do." },
