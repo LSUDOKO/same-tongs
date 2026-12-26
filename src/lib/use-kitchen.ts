@@ -31,6 +31,7 @@ export function useKitchen(id: string | null) {
   const version = useRef(0);
   const dirty = useRef(false);
   const queue = useRef(Promise.resolve());
+  const latest = useRef(loaded);
 
   useEffect(() => {
     if (!id) return;
@@ -51,6 +52,7 @@ export function useKitchen(id: string | null) {
   }, [id]);
 
   useEffect(() => {
+    latest.current = loaded;
     if (loaded.state !== "ready" || !dirty.current) return;
     if (!loaded.id) {
       try {
@@ -62,35 +64,56 @@ export function useKitchen(id: string | null) {
     }
     const { id: row, name, doc } = loaded;
     // Saves run one after another, so a slow one is never mistaken for another tab's edit.
-    const write = async () => {
-      setSave("saving");
+    const write = async (): Promise<void> => {
       const { data, error } = await backend()!
         .from("kitchens").update({ name, doc }).eq("id", row).eq("version", version.current).select("version");
-      if (error) return setSave("offline");
+      if (error) {
+        setSave("offline");
+        // Keep trying this version until it lands or a newer edit takes over.
+        retry = setTimeout(() => latest.current === loaded && (queue.current = queue.current.then(write)), 8000);
+        return;
+      }
       if (!data.length) return setSave("conflict");
       version.current = data[0].version;
-      setSave("saved");
+      if (latest.current === loaded) setSave("saved");
     };
+    let retry: ReturnType<typeof setTimeout>;
     const timer = setTimeout(() => (queue.current = queue.current.then(write)), 700);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(retry);
+    };
   }, [loaded]);
 
-  const change = useCallback((next: (k: Kitchen) => Kitchen, remember = true) => {
+  // Leaving with an edit that is not stored yet asks first, instead of losing it quietly.
+  useEffect(() => {
+    if (save === "saved" || save === "browser") return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [save]);
+
+  const touched = useCallback(() => {
     dirty.current = true;
+    if (id) setSave((now) => (now === "conflict" ? now : "saving"));
+  }, [id]);
+
+  const change = useCallback((next: (k: Kitchen) => Kitchen, remember = true) => {
+    touched();
     setLoaded((l) =>
       l.state === "ready" ? { ...l, doc: next(l.doc), past: remember ? [...l.past.slice(1 - HISTORY), l.doc] : l.past } : l,
     );
-  }, []);
+  }, [touched]);
 
   const undo = useCallback(() => {
-    dirty.current = true;
+    touched();
     setLoaded((l) => (l.state === "ready" && l.past.length ? { ...l, doc: l.past.at(-1)!, past: l.past.slice(0, -1) } : l));
-  }, []);
+  }, [touched]);
 
   const rename = useCallback((name: string) => {
-    dirty.current = true;
+    touched();
     setLoaded((l) => (l.state === "ready" ? { ...l, name } : l));
-  }, []);
+  }, [touched]);
 
   return { loaded, save, change, undo, rename };
 }
