@@ -78,3 +78,18 @@ test("arrow keys move a tool", async ({ page }) => {
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await expect.poll(async () => (await board.boundingBox())!.x).toBeGreaterThan(before + 5);
 });
+
+test("a drawing can be saved as a file and opened again", async ({ page }) => {
+  await tab(page, "Draw");
+  await page.getByText("Keep a copy").click();
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save as a file" }).click()]);
+  expect(saved.suggestedFilename()).toBe("the-sample-cafe.json");
+  const dishes = await page.locator(".plate").count();
+  await page.getByRole("button", { name: "Delete job" }).click();
+  await expect(page.getByRole("button", { name: "Chop the peanuts" })).toHaveCount(0);
+  await page.getByLabel("Open a file").setInputFiles(await saved.path());
+  await expect(page.getByRole("button", { name: "Chop the peanuts" })).toHaveCount(1);
+  await expect(page.locator(".plate")).toHaveCount(dishes);
+  await page.getByLabel("Open a file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect(page.getByText("That file is not a Same Tongs drawing.")).toBeVisible();
+});
