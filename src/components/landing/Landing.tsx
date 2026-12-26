@@ -188,7 +188,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="uv wrap">
+        <section className="torch wrap">
           <img className="rise" src="/art/pinch-torch.webp" alt="Pinch, a pair of tongs with a face, holding a blacklight torch" loading="lazy" width={871} height={900} />
           <div className="stack rise">
             <h2>Do not trust the drawing. Check it.</h2>

@@ -61,8 +61,8 @@
 .try h2 .big { font-size: 1.2em; color: var(--glow); }
 .try p { color: var(--dim); }
 
-.uv { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; padding-block: clamp(90px, 13vw, 180px); }
-.uv p { font-size: 1.16rem; }
+.torch { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; padding-block: clamp(90px, 13vw, 180px); }
+.torch p { font-size: 1.16rem; }
 
 .plans { display: grid; gap: 20px; }
 .plan-pair { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; margin-top: 28px; }
@@ -94,8 +94,8 @@
   .leg h3 { font-size: 1.05rem; }
   .leg p { font-size: 0.86rem; margin-top: 4px; }
   .journey svg { display: none; }
-  .how .sheet, .uv, .plan-pair, .faq { grid-template-columns: minmax(0, 1fr); }
-  .uv img { max-width: 300px; margin-inline: auto; }
+  .how .sheet, .torch, .plan-pair, .faq { grid-template-columns: minmax(0, 1fr); }
+  .torch img { max-width: 300px; margin-inline: auto; }
   .hero-tongs { width: 74vw; right: -18vw; top: 30%; height: 62%; }
   .last .wave { width: 38vw; opacity: 0.95; bottom: 46%; right: 4vw; }
   .landing > .bar { margin-bottom: -72px; }
