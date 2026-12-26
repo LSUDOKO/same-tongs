@@ -84,6 +84,7 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
     <>
       <div className="stack" style={{ gap: 8 }}>
         <h2 style={{ fontSize: "1.1rem" }}>Morning prep, in order</h2>
+        <p className="fine">The day starts clean: everything washable got a full wash after closing. If yours does not, untick “full wash” on that tool.</p>
         {jobs(prep)}
         <h2 style={{ fontSize: "1.1rem" }}>Dishes, called in any order</h2>
         {jobs(dishes)}

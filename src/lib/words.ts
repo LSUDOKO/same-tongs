@@ -6,7 +6,7 @@ export const NO_ROUTE = "No route found in what you drew";
 export const ROUTE = "Route found";
 export const HOLDS = "In the recipe";
 export const LIMITS =
-  "This shows routes through what you drew. It does not measure food, and it is not a promise that a dish is free of an allergen.";
+  "This shows routes through what you drew, and assumes that everything washable gets a full wash after closing. It does not measure food, and it is not a promise that a dish is free of an allergen.";
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 

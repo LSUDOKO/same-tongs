@@ -32,6 +32,8 @@ It never calls a dish safe. It says "route found", or "no route found in what yo
 ![Browser, Amplify Hosting, Amplify backend and Postgres](docs/architecture.svg)
 
 - Each job is a list of touches. Whatever is on one thing is then on the other, and only a full wash takes it off.
+- The day starts clean: everything washable is assumed to get a full wash after closing. A tool that does not can be
+  marked, and then it carries an allergen into tomorrow.
 - Prep runs once, in order. Dishes can come in any order all day, so the spread repeats them until nothing changes.
 - The same rules run twice: in TypeScript in the browser, and as a recursive query in Postgres. The database's
   answer goes on the shared card, so an edited page cannot publish a kinder one.
