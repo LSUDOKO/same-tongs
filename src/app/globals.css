@@ -17,7 +17,7 @@
   --rim: rgb(255 255 255 / 0.9);
   --mark: var(--tomato);
 
-  --ui: "Outfit Variable", system-ui, sans-serif;
+  --ui: "Outfit Variable", Arial, sans-serif; /* Arial is almost exactly as wide, so nothing jumps when Outfit arrives */
   --display: "GFS Didot", Georgia, serif;
   --ticket: "JetBrains Mono Variable", ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
