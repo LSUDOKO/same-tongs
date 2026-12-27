@@ -1,0 +1,4 @@
+# Pictures and tests are for GitHub. The build does not need them.
+/docs
+/e2e
+/tests
