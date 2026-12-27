@@ -87,7 +87,7 @@ export function Landing() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const split = SplitText.create(".hero h1 span", { type: "words" });
+      const split = SplitText.create(".hero h1 span", { type: "words", aria: "none" });
       gsap.from(split.words, { yPercent: 70, opacity: 0, filter: "blur(14px)", duration: 1, stagger: 0.055, ease: "power4.out" });
       gsap.to(pose.current, { turn: 1.1, lean: -0.25, open: 0.5, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.to(".hero-room", { yPercent: 16, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
@@ -120,7 +120,7 @@ export function Landing() {
 
       <main id="main">
         <section className="hero">
-          <div className="hero-room"><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /><img className="night" src="/art/kitchen-night.webp" alt="" data-on={dark} /></div>
+          <div className="hero-room"><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /><img className="night" src="/art/kitchen-night.webp" alt="" fetchPriority="low" data-on={dark} /></div>
           <div className="hero-tongs" aria-hidden="true">{show3d ? <Tongs3D pose={pose} active={heroSeen} /> : <img src="/art/t-tongs.webp" alt="" />}</div>
           <div className="hero-copy">
             <h1><span>The chips have no nuts in them.</span> <span className="lit-line">The tongs do.</span></h1>

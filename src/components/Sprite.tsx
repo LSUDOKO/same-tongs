@@ -6,7 +6,7 @@ export function Sprite({ art, initials = "", delay = 0 }: { art: string | null; 
   return (
     <span className="sprite" style={{ "--art": `url(${art})`, "--delay": `${delay}s` } as CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element -- small, already-sized WebP; the image optimizer would cost compute for nothing */}
-      <img src={art} alt="" draggable={false} />
+      <img src={art} alt="" draggable={false} loading="lazy" />
       <i className="uv" />
       <i className="powder" />
     </span>

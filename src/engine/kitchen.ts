@@ -29,6 +29,9 @@ export type Kind = (typeof KINDS)[number];
 export const FOOD = "food";
 
 const id = z.string().regex(/^[a-z0-9_-]{1,24}$/);
+// The page forbids eval, so Zod must not try to compile its checks.
+z.config({ jitless: true });
+
 const name = z.string().trim().min(1).max(40);
 
 const Item = z.object({
