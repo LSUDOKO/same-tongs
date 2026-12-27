@@ -26,3 +26,11 @@ test("an unknown address gets a helpful page", async ({ page }) => {
   expect((await page.goto("/nothing-here"))?.status()).toBe(404);
   await expect(page.getByRole("link", { name: "Open the sample cafe" })).toBeVisible();
 });
+
+test("the lights button waits until a press can work", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Turn the lights off" })).toBeDisabled();
+  await context.close();
+});
