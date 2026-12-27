@@ -37,7 +37,7 @@ export default function Workspace() {
 
 function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
   const say = {
-    loading: ["Fetching your kitchen", "This takes a few seconds when nobody has used it for a while."],
+    loading: ["Fetching your kitchen", "This can take a few seconds."],
     missing: ["No kitchen here", "It may belong to another account, or it was deleted."],
     unreachable: ["We cannot reach your kitchen right now", "Your drawing is stored. The sample cafe still works."],
   }[state];
