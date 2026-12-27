@@ -1,0 +1,144 @@
+# Tests
+
+69 tests, all passing on 27 December 2026 on Node 24: 22 unit, 10 database and 37 browser tests.
+One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
+
+| Command | Needs | Tests |
+| --- | --- | ---: |
+| `npm test` | Nothing | 22 |
+| `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 37 |
+
+## The two tests that matter most
+
+**Is the engine right?** `tests/spread.test.ts` builds 1,500 random kitchens. For each one a separate, slower program acts out every possible
+day, touch by touch, and writes down every dish the allergen gets to. The engine has to give the same list.
+
+**Does the database agree?** `tests/db/spread.test.ts` builds 1,000 random kitchens and asks Postgres and the browser's engine
+about each one. The recursive query and the TypeScript have to give the same answer every time.
+
+## Unit tests (22)
+
+[`tests/blacklight.test.ts`](../tests/blacklight.test.ts)
+
+- A dark surface never removes a route
+- A glow on the side towel points at a contact nobody drew
+- Nothing unexpected means nothing to add
+
+[`tests/card.test.ts`](../tests/card.test.ts)
+
+- A card is the same whatever order its keys and tools arrive in
+- One more touch makes it a different card
+
+[`tests/changes.test.ts`](../tests/changes.test.ts)
+
+- A second pair of tongs frees four of the six dishes, and nothing else frees more
+- After the tongs, cutting the salad first frees the wrap
+- Three changes free every dish
+- Every change leaves a valid kitchen, and every freed dish is free when acted out
+- A change that opens a route for another allergen is never offered
+
+[`tests/file.test.ts`](../tests/file.test.ts)
+
+- A drawing survives a round trip through a file
+- Files that are not a drawing are refused
+
+[`tests/spread.test.ts`](../tests/spread.test.ts)
+
+- Spread > a dish cooked before the satay is still reached on the next ticket
+- Spread > a full wash after the satay stops it, a wash before does not
+- Spread > prep only dirties what comes after it
+- Spread > fryer oil carries into tomorrow's prep
+- Spread > a route reads from the source to the dish, one contact at a time
+- Spread > matches acting out every possible day in 1,500 random kitchens
+- The sample cafe > is a valid kitchen
+- The sample cafe > peanut reaches six dishes that have no peanut in them
+
+[`tests/words.test.ts`](../tests/words.test.ts)
+
+- Tells the chips route the way you would say it
+- No screen, card or sentence calls a dish safe
+
+## Database tests (10)
+
+[`tests/db/access.test.ts`](../tests/db/access.test.ts)
+
+- Only the owner can read, change or delete a kitchen
+- Nobody can create a kitchen in someone else's name or set a share link by hand
+- A save that names an old version changes nothing
+- A card is worked out by the database and goes out of date when a route could change
+- A share link shows the card only, and stops working when it is switched off
+- Cards and checks of one owner are invisible to another
+- One account holds at most 20 kitchens
+
+[`tests/db/spread.test.ts`](../tests/db/spread.test.ts)
+
+- Postgres and the browser agree on 1,000 random kitchens
+- The pass card says what the browser says, for every allergen in the sample
+- Postgres refuses a broken drawing
+
+## Browser tests (37)
+
+[`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
+
+- / has no accessibility problems
+- /mine has no accessibility problems
+- /no-such-page has no accessibility problems
+- /pass has no accessibility problems
+- /privacy has no accessibility problems
+- The kitchen has none in any view, lights on or off
+
+[`e2e/account.spec.ts`](../e2e/account.spec.ts)
+
+- An edit survives a lost answer and a quick exit
+- Draw a kitchen, confirm a card, share it, and see it go out of date
+
+[`e2e/landing.spec.ts`](../e2e/landing.spec.ts)
+
+- An unknown address gets a helpful page
+- The front page tells the story and its bench works
+- The lights button waits until a press can work
+- With reduced motion every section is readable without scrolling effects
+
+[`e2e/sample.spec.ts`](../e2e/sample.spec.ts)
+
+- A drawing can be saved as a file and opened again (desktop and phone)
+- A glow nobody drew leads to a missing touch, and dark keeps the route (desktop and phone)
+- A job that is full says so instead of dropping the touch (desktop and phone)
+- Arrow keys move a tool (desktop and phone)
+- Arrow keys walk through the views (desktop and phone)
+- Drawing a full wash after the satay changes the answer, and survives a reload (desktop and phone)
+- Focus follows the answer when the pressed button goes away
+- Marks do not follow you to another dish (desktop and phone)
+- Nothing spills sideways (desktop and phone)
+- Peanuts reach six dishes, and the chips route goes through the tongs (desktop and phone)
+- The card lists what a server may say (desktop and phone)
+- The undo key takes back a change (desktop and phone)
+- Three changes free every dish, and undo brings the routes back (desktop and phone)
+
+## What runs when
+
+- **Every pull request**, in [GitHub Actions](../.github/workflows/ci.yml): lint, types, unit tests, the production build, and the browser tests for
+  the sample cafe, the front page and accessibility.
+- **Before a deploy**, on a laptop with the local backend: the database tests and the account journeys as well.
+
+## Lighthouse
+
+Lighthouse 12 on the live site, 27 December 2026, from a home connection in India.
+
+| Page | Speed | Accessibility | Best practices | SEO | Largest paint | Blocking time | Layout shift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Front page, desktop | 98 | 100 | 100 | 100 | 0.7 s | 110 ms | 0 |
+| Sample cafe, desktop | 86 | 100 | 100 | 100 | 1.3 s | 70 ms | 0 |
+| Front page, phone | 81 | 100 | 100 | 100 | 2.2 s | 330 ms | 0 |
+| Sample cafe, phone | 82 | 100 | 100 | 100 | 2.8 s | 220 ms | 0 |
+
+The desktop front page was measured with the graphics card on, because it draws the tongs in 3D. Before pull request 14 the
+front page on a phone scored 38 for speed, with a layout shift of 0.231. Part of that difference is the connection, which
+was slower during the first run.
+
+## What the tests do not show
+
+- They check the rules against the drawing, not against food.
+- Automatic accessibility checks do not replace a person with a screen reader.
+- The account journeys run against the local backend, not the live one.

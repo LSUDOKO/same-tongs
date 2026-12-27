@@ -37,7 +37,7 @@ export default function Workspace() {
 
 function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
   const say = {
-    loading: ["Fetching your kitchen", "This takes a few seconds when nobody has used it for a while."],
+    loading: ["Fetching your kitchen", "This can take a few seconds."],
     missing: ["No kitchen here", "It may belong to another account, or it was deleted."],
     unreachable: ["We cannot reach your kitchen right now", "Your drawing is stored. The sample cafe still works."],
   }[state];
@@ -219,7 +219,7 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
               : tab === "check"
                 ? "Tap a tool once if it glows, twice if it stays dark."
                 : allergen
-                  ? `Lights off. ${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
+                  ? `${dark ? "Lights off. " : ""}${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
                   : "Pick an allergen to turn the lights off."}
           </p>
         </div>

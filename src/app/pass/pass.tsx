@@ -50,7 +50,7 @@ export function Pass() {
     <div className="lights">
       <header className="bar glass no-print"><Brand /></header>
       <main className="stack" style={{ width: "min(100% - 24px, 560px)", margin: "20px auto 60px", gap: 18 }}>
-        {state.at === "loading" && <p role="status">Fetching the card. The first look of the day can take a few seconds.</p>}
+        {state.at === "loading" && <p role="status">Fetching the card. This can take a few seconds.</p>}
         {state.at === "gone" && <><h1 style={{ fontSize: "2rem" }}>This card is not shared any more</h1><p>Ask the kitchen for a new link. Until then, ask them about every allergy.</p></>}
         {state.at === "unreachable" && <><h1 style={{ fontSize: "2rem" }}>We cannot reach the card</h1><p>Ask the kitchen directly. Do not guess.</p></>}
         {shared && !shared.card && <><h1 style={{ fontSize: "2rem" }}>{shared.kitchen}</h1><p>Nobody has confirmed a card yet. Ask the kitchen directly.</p></>}
