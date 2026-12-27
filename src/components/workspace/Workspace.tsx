@@ -219,7 +219,7 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
               : tab === "check"
                 ? "Tap a tool once if it glows, twice if it stays dark."
                 : allergen
-                  ? `Lights off. ${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
+                  ? `${dark ? "Lights off. " : ""}${ALLERGENS[allergen]} can reach ${count} ${count === 1 ? "dish" : "dishes"} without being in the recipe. Tap a dish to see its route.`
                   : "Pick an allergen to turn the lights off."}
           </p>
         </div>
