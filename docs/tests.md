@@ -1,13 +1,13 @@
 # Tests
 
-69 tests, all passing on 27 December 2026 on Node 24: 22 unit, 10 database and 37 browser tests.
+71 tests, all passing on 27 December 2026 on Node 24: 22 unit, 10 database and 39 browser tests.
 One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
 
 | Command | Needs | Tests |
 | --- | --- | ---: |
 | `npm test` | Nothing | 22 |
 | `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
-| `npm run test:e2e` | The app on port 3000 and the local backend | 37 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 39 |
 
 ## The two tests that matter most
 
@@ -77,7 +77,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The pass card says what the browser says, for every allergen in the sample
 - Postgres refuses a broken drawing
 
-## Browser tests (37)
+## Browser tests (39)
 
 [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
 
@@ -98,6 +98,8 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - An unknown address gets a helpful page
 - The front page tells the story and its bench works
 - The lights button waits until a press can work
+- A computer that draws 3D in software gets the picture of the tongs, so presses still work
+- The headline never covers the lights button while its words fly in
 - With reduced motion every section is readable without scrolling effects
 
 [`e2e/sample.spec.ts`](../e2e/sample.spec.ts)
@@ -141,4 +143,5 @@ was slower during the first run.
 
 - They check the rules against the drawing, not against food.
 - Automatic accessibility checks do not replace a person with a screen reader.
+- On a computer that has to paint the whole page without a graphics card, the front page is still slow to answer.
 - The account journeys run against the local backend, not the live one.
