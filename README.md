@@ -149,9 +149,10 @@ measurements of food.
 | **Crustaceans** | 5 | 22 | Wash the spoon (1) | 4 |
 | Tree nuts, eggs, sesame | 0 | – | Nothing to fix | 0 |
 
-Gluten and crustaceans are the honest rows. The prawns share the fryer oil, the tongs and the tray with other dishes, so
-those routes close only when several things change at once. The app tries one change at a time, finds none that frees
-another dish, and says that four are left.
+Look at gluten and crustaceans. The prawns share the fryer oil, the tongs and the tray with other dishes, so those routes
+close only when several things change at once: a second fryer and second tongs together free three of the four, and a
+second tray frees the last. The app tries one change at a time, finds none that frees another dish, and says that four
+are left. Trying pairs is the next thing to build.
 
 Working out one spread takes about 0.2 ms, and trying all 23 peanut changes about 8 ms (Node 24, one laptop). That is
 why the bench can answer on every tap with no network.
@@ -239,9 +240,6 @@ Migrations for environment 'production' of app 'same-tongs': 4 applied, 0 pendin
   spread_over_a_kitchen   applied
   pass_cards_and_sharing  applied
   blacklight_checks       applied
-
-$ aws amplifygen3 db lint --env production
-(0 rows)
 ```
 
 Deployments, environments, response headers and limits are in [docs/aws.md](docs/aws.md).
@@ -272,6 +270,9 @@ The other three do not.
 | Sample cafe, desktop | 86 | **100** | **100** | **100** | 0 |
 | Front page, phone | 81 | **100** | **100** | **100** | 0 |
 | Sample cafe, phone | 82 | **100** | **100** | **100** | 0 |
+
+The desktop front page was measured with the graphics card on, because it draws the tongs in 3D. More in
+[docs/tests.md](docs/tests.md#lighthouse).
 
 Automatic WCAG 2.2 A and AA checks also run on every page and every view, lights on and off. They do not replace a
 person with a screen reader.

@@ -1,7 +1,7 @@
 # Same Tongs on AWS
 
-One Amplify Gen 3 app in `us-east-1`, with one managed backend, on the free plan. The command output on this page is real,
-from 27 December 2026. Account numbers and keys are left out.
+One Amplify Gen 3 app in `us-east-1`, with one managed backend, on the free plan. The command output on this page is
+from 27 December 2026. It is shortened, and account numbers and keys are left out.
 
 ![Browser, Amplify Hosting, Amplify backend and Postgres](architecture.svg)
 
@@ -65,10 +65,10 @@ One deploy takes about half a minute: migrations first, then the build, then the
 ```text
 $ aws amplifygen3 migration list --env production
 Migrations for environment 'production' of app 'same-tongs': 4 applied, 0 pending
-
-$ aws amplifygen3 db lint --env production
-(0 rows)
 ```
+
+The database linter (`aws amplifygen3 db lint`) reports nothing, but it skips the checks inside functions, because the
+extension it needs for them is not installed. The database tests cover the functions instead.
 
 ### Who can do what
 
@@ -101,7 +101,8 @@ permissions-policy: camera=(), microphone=(), geolocation=()
 
 Nothing today. Hosting, sign-in and the database fit in the free plan. Routes are worked out in the visitor's browser, so a
 busy day on the sample cafe costs no database time. When nobody has used the backend for 7 days, the free plan pauses it. The data is
-kept, but a visit does not wake it. One command does:
+kept, but a visit does not wake it. The same happens when the month's free database hours run out, and then it stays paused
+until the first of the next month. After 7 quiet days, one command wakes it:
 
 ```bash
 aws amplifygen3 backend resume --app same-tongs
