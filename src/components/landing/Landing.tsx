@@ -3,7 +3,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -52,6 +52,8 @@ export function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const pose = useRef<Pose>({ open: 0.24, turn: -0.75, lean: 0.16, glow: 0 });
   const [dark, setDark] = useState(false);
+  // False in the HTML the server sends. A press before the page has woken up would be lost, so the button waits.
+  const awake = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [show3d, setShow3d] = useState(false);
   const [heroSeen, setHeroSeen] = useState(true);
   const [barDark, setBarDark] = useState(false);
@@ -123,7 +125,7 @@ export function Landing() {
           <div className="hero-copy">
             <h1><span>The chips have no nuts in them.</span> <span className="lit-line">The tongs do.</span></h1>
             <div className="row">
-              <button type="button" className="btn solid big-btn" aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? "Turn the lights on" : "Turn the lights off"}</button>
+              <button type="button" className="btn solid big-btn" disabled={!awake} aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? "Turn the lights on" : "Turn the lights off"}</button>
               <Link className="btn glass big-btn" href="/kitchen">Try the sample cafe</Link>
             </div>
             <p>Same Tongs shows a small kitchen where an allergen travels, and the one change that stops it.</p>
