@@ -67,8 +67,11 @@ export function Landing() {
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = document.createElement("canvas").getContext("webgl2");
+    // Without a graphics card the processor draws every frame, and the page stops answering presses.
+    const name = gl?.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl?.RENDERER;
+    const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(name && gl?.getParameter(name)));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a one-time check only the browser can make
-    setShow3d(!calm && !!gl && innerWidth > 700);
+    setShow3d(!calm && !!gl && !software && innerWidth > 700);
     const watch = new IntersectionObserver(([e]) => setHeroSeen(e.isIntersecting));
     watch.observe(root.current!.querySelector(".hero")!);
     // The bar takes the colours of whatever section is under it.

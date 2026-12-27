@@ -34,3 +34,26 @@ test("the lights button waits until a press can work", async ({ browser }) => {
   await expect(page.getByRole("button", { name: "Turn the lights off" })).toBeDisabled();
   await context.close();
 });
+
+test("a computer that draws 3D in software gets the picture of the tongs, so presses still work", async ({ page }) => {
+  await page.addInitScript(() => {
+    WebGL2RenderingContext.prototype.getParameter = () => "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)";
+  });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Turn the lights off" })).toBeEnabled();
+  await expect(page.locator(".hero-tongs img")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator(".hero canvas")).toHaveCount(0);
+});
+
+test("the headline never covers the lights button while its words fly in", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Turn the lights off" });
+  const word = page.locator(".hero h1 .lit-line div").first();
+  await expect(word).toBeAttached();
+  await expect(word).toHaveCSS("opacity", "1");
+  const [b, w] = [(await button.boundingBox())!, (await word.boundingBox())!];
+  await page.addStyleTag({ content: `.hero h1 .lit-line div { transform: translateY(${b.y - w.y - 20}px) !important }` });
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator(".landing")).toHaveAttribute("data-lights", "off");
+});

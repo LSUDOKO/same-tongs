@@ -21,6 +21,8 @@
 .hero .lit-line { color: var(--tomato); transition: color 0.6s, text-shadow 0.6s; }
 [data-lights="off"] .hero .lit-line { color: var(--glow); text-shadow: 0 0 60px rgb(215 255 62 / 0.6); }
 .hero-copy p { font-size: 1.12rem; font-weight: 480; max-width: 34ch; padding: 12px 18px; border-radius: 18px; background: color-mix(in srgb, var(--bg) 78%, transparent); justify-self: start; }
+/* The headline flies in from below. Without this its words cover the buttons for a second and take the press. */
+.hero-copy .row { position: relative; z-index: 1; }
 
 .journey { background: var(--bg); color: var(--ink); overflow: hidden; }
 .journey-in { position: relative; width: min(100% - 32px, 1320px); min-height: 100svh; margin: auto; display: grid; align-content: center; gap: 4vh; padding-block: 90px 40px; }
