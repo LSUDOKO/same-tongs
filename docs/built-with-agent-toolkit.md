@@ -29,5 +29,6 @@ aws amplifygen3 deploy --env production --yes
   cookies just work. On Amplify they do not. We now run the browser tests with the backend on another host.
 - **Let the database do the sum.** The pass card is worked out inside Postgres, so an edited page cannot
   publish a card that says less than the drawing does.
-- **Plan for a sleeping backend.** On the free plan it naps after a few quiet minutes. The sample cafe needs no
-  backend at all, and the shared card says that the first look of the day can take a few seconds.
+- **Plan for a paused backend.** On the free plan AWS pauses a backend that nobody has used for 7 days, and a visit does
+  not wake it: someone has to run `aws amplifygen3 backend resume`. The sample cafe needs no backend at all, so it keeps
+  working.

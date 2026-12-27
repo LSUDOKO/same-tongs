@@ -363,7 +363,8 @@ docs/             AWS, tests, evidence, screenshots
 - It does not measure food, and it is not a promise that a dish is free of an allergen.
 - UV powder shows where hands and tools touched. It has not been shown to move the way peanut protein does.
 - Email addresses are not confirmed at sign-up, and the app cannot delete a whole account yet.
-- On the free plan the backend sleeps when nobody visits, so the first shared card of the day can take a few seconds.
+- On the free plan AWS pauses a backend that nobody has used for 7 days. Accounts and shared cards then stop until we
+  resume it with one command. The sample cafe keeps working, because it needs no backend.
 - No cafe has used it for a real service yet, and nobody has tested whether it prevents reactions.
 
 ## About the pictures

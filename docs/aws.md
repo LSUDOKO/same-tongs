@@ -100,8 +100,8 @@ permissions-policy: camera=(), microphone=(), geolocation=()
 ## What it costs
 
 Nothing today. Hosting, sign-in and the database fit in the free plan. Routes are worked out in the visitor's browser, so a
-busy day on the sample cafe costs no database time. When nobody has opened a kitchen or a card for seven days, the free plan pauses the
-backend, and one command wakes it:
+busy day on the sample cafe costs no database time. When nobody has used the backend for 7 days, the free plan pauses it. The data is
+kept, but a visit does not wake it. One command does:
 
 ```bash
 aws amplifygen3 backend resume --app same-tongs
