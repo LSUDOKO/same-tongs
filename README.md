@@ -51,7 +51,7 @@ opens without an account.
 | The AWS part, with real command output | [docs/aws.md](docs/aws.md) |
 | How Agent Toolkit for AWS was used | [docs/built-with-agent-toolkit.md](docs/built-with-agent-toolkit.md) |
 | All 95 tests, by name | [docs/tests.md](docs/tests.md) |
-| 19 screenshots with captions | [docs/proof](docs/proof/README.md) |
+| 21 screenshots with captions | [docs/proof](docs/proof/README.md) |
 | A source for every research number | [docs/evidence.md](docs/evidence.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
 
@@ -126,7 +126,7 @@ Recorded from the live site on 27 December 2026. Real clicks, real answers.
 
 | Feature | What it does | Code | Proof |
 | --- | --- | --- | --- |
-| **Start without an account** | Two made-up kitchens and an empty bench. The first answer takes three presses. The drawing stays in the browser until you copy it to an account | [starts.ts](src/engine/starts.ts) | [Test](e2e/start.spec.ts) |
+| **Start without an account** | Two made-up kitchens and an empty bench. The first answer takes three presses. The drawing stays in the browser until you copy it to an account | [starts.ts](src/engine/starts.ts) | [Screen](docs/proof/20-start-without-account.jpg) |
 | **Draw** | Paste a menu, bullets and prices are left out. Drag tools, tap touches in order, add full washes, undo with a button or Ctrl+Z | [Draw.tsx](src/components/workspace/Draw.tsx) | [Screen](docs/proof/09-draw.jpg) |
 | **Spread** | Everything an allergen can reach, and the shortest route to any dish, for the 14 allergens on EU menus | [spread.ts](src/engine/spread.ts) | [Screen](docs/proof/06-route-to-the-chips.jpg) |
 | **Fix** | Tries second tools, full washes and swapped morning jobs. Ranks by dishes freed, then by effort. When no single change helps, it finds two that work together | [changes.ts](src/engine/changes.ts) | [Screen](docs/proof/07-fix-ranked.jpg) |
