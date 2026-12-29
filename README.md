@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Live on AWS Amplify" src="https://img.shields.io/badge/AWS%20Amplify%20Gen%203-live-7b4dff?style=for-the-badge&labelColor=1d1230">
-  <a href="docs/tests.md"><img alt="72 tests" src="https://img.shields.io/badge/tests-72-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
+  <a href="docs/tests.md"><img alt="78 tests" src="https://img.shields.io/badge/tests-78-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="https://github.com/LSUDOKO/same-tongs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/LSUDOKO/same-tongs/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=1d1230"></a>
   <a href="#fast-and-open-to-everyone"><img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/accessibility-100-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-ff5a3c?style=for-the-badge&labelColor=1d1230"></a>
@@ -49,7 +49,7 @@ opens without an account.
 | What we keep about you | [same-tongs.amplify.app/privacy](https://same-tongs.amplify.app/privacy) |
 | The AWS part, with real command output | [docs/aws.md](docs/aws.md) |
 | How Agent Toolkit for AWS was used | [docs/built-with-agent-toolkit.md](docs/built-with-agent-toolkit.md) |
-| All 72 tests, by name | [docs/tests.md](docs/tests.md) |
+| All 78 tests, by name | [docs/tests.md](docs/tests.md) |
 | 19 screenshots with captions | [docs/proof](docs/proof/README.md) |
 | A source for every research number | [docs/evidence.md](docs/evidence.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
@@ -71,7 +71,8 @@ and puts the one that frees the most dishes first.
 | It finds the change that matters | A second pair of tongs, **$6**, frees **4 of the 6**. Three changes free all 6 | [Results for every allergen](#what-it-finds-in-the-sample-cafe) |
 | The answer is worked out twice | Browser and database agree on **1,000 of 1,000** random kitchens | [The test](tests/db/spread.test.ts) |
 | The rules match real days | The engine matches acting out every possible day in **1,500 random kitchens** | [The test](tests/spread.test.ts) |
-| A fix never opens a new route | A change that would open one for any other allergen is left out | [The test](tests/changes.test.ts) |
+| It sees when one change is not enough | Pairs match trying **every** two changes in random kitchens | [The test](tests/changes.test.ts) |
+| A fix never opens a new route | A change or pair that would open one for any other allergen is left out | [The test](tests/changes.test.ts) |
 | An edited page cannot soften a card | The card is worked out inside Postgres by a trigger | [The migration](migrations/20261226204005_pass_cards_and_sharing.sql) |
 | It never calls a dish safe | A test fails if a screen, card or sentence says so | [The test](tests/words.test.ts) |
 | Anyone can use it | Lighthouse accessibility **100** on phone and desktop | [The scores](#fast-and-open-to-everyone) |
@@ -125,7 +126,7 @@ Recorded from the live site on 27 December 2026. Real clicks, real answers.
 | --- | --- | --- | --- |
 | **Draw** | Drag tools, tap touches in order, add full washes, undo with a button or Ctrl+Z | [Draw.tsx](src/components/workspace/Draw.tsx) | [Screen](docs/proof/09-draw.jpg) |
 | **Spread** | Everything an allergen can reach, and the shortest route to any dish, for the 14 allergens on EU menus | [spread.ts](src/engine/spread.ts) | [Screen](docs/proof/06-route-to-the-chips.jpg) |
-| **Fix** | Tries second tools, full washes and swapped morning jobs. Ranks by dishes freed, then by effort | [changes.ts](src/engine/changes.ts) | [Screen](docs/proof/07-fix-ranked.jpg) |
+| **Fix** | Tries second tools, full washes and swapped morning jobs. Ranks by dishes freed, then by effort. When no single change helps, it finds two that work together | [changes.ts](src/engine/changes.ts) | [Screen](docs/proof/07-fix-ranked.jpg) |
 | **Blacklight** | Compares a real powder check with the drawing. A glow can add a route. A dark tool never removes one | [blacklight.ts](src/engine/blacklight.ts) | [Screen](docs/proof/10-blacklight.jpg) |
 | **Card** | One card per allergen, on paper or by link and QR code, signed with a first name | [CardView.tsx](src/components/workspace/CardView.tsx) | [Screen](docs/proof/18-card-confirmed-and-shared.jpg) |
 | **Out of date** | A card says so when a route could have changed. An open phone checks again every minute | [pass.tsx](src/app/pass/pass.tsx) | [Screen](docs/proof/16-phone-card-out-of-date.jpg) |
@@ -145,17 +146,18 @@ measurements of food.
 | **Milk** | 4 | 21 | Second tongs (3), second tray (1) | **0** |
 | **Soya** | 5 | 22 | Second tongs (4), second spoon (1) | **0** |
 | **Celery** | 1 | 20 | Second spoon (1) | **0** |
-| **Gluten** | 5 | 23 | Wash the spoon (1) | 4 |
-| **Crustaceans** | 5 | 22 | Wash the spoon (1) | 4 |
+| **Gluten** | 5 | 23 | Wash the spoon (1), then second tongs **and** a second fryer together (3), second tray (1) | **0** |
+| **Crustaceans** | 5 | 22 | Wash the spoon (1), then second tongs **and** a second fryer together (3), second tray (1) | **0** |
 | Tree nuts, eggs, sesame | 0 | – | Nothing to fix | 0 |
 
-Look at gluten and crustaceans. The prawns share the fryer oil, the tongs and the tray with other dishes, so those routes
-close only when several things change at once: a second fryer and second tongs together free three of the four, and a
-second tray frees the last. The app tries one change at a time, finds none that frees another dish, and says that four
-are left. Trying pairs is the next thing to build.
+Look at gluten and crustaceans. The prawns share the fryer oil, the tongs and the tray with other dishes. A second fryer
+alone frees nothing, because the tongs still carry the gluten. Second tongs alone free nothing either, because the oil does.
+Together they free three dishes for $96. When no single change helps, the app looks for such a pair.
 
-Working out one spread takes about 0.2 ms, and trying all 23 peanut changes about 8 ms (Node 24, one laptop). That is
-why the bench can answer on every tap with no network.
+Trying every two changes would be slow in a big kitchen. So the app follows one dish at a time: a pair that frees it has to
+break the route we know, and then the next route that turns up behind it. A test compares this with trying every pair in
+random kitchens, acted out day by day. In the largest kitchen the app accepts, 60 tools and 80 jobs, ranking single changes
+took about 0.05 s and looking for pairs about 0.6 s (Node 24, one cloud computer). That is why the bench can answer with no network.
 
 ## How it runs on AWS
 
@@ -248,13 +250,13 @@ Deployments, environments, response headers and limits are in [docs/aws.md](docs
 
 <img src="docs/media/thousand-kitchens.webp" alt="Animation: two walls fill up with 1,000 random kitchens, one worked out in the browser and one inside the database. All agree" width="100%">
 
-**72 tests.** The 60 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
+**78 tests.** The 66 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
 
 | Suite | Passing | What it proves |
 | --- | ---: | --- |
-| `npm test` | **22** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
+| `npm test` | **26** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
 | `npm run test:db` | **10** | Postgres against the engine on 1,000 random kitchens. Seven tests cover who can read, change and share what |
-| `npm run test:e2e` | **40** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
+| `npm run test:e2e` | **42** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
 
 GitHub Actions runs lint, types, the unit tests, the build and the browser tests that need no backend on every pull
 request. The database tests and the account journeys run against the local Amplify backend before a deploy.
@@ -313,8 +315,8 @@ month for one kitchen and $49 for up to twenty. We have not tested them with any
 | Criterion | What to look at |
 | --- | --- |
 | **Technical innovation** | The same graph rules in TypeScript and in a recursive Postgres query, compared on 1,000 random kitchens. The backend is part of the answer, not only storage |
-| **Craft** | 72 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
-| **Usefulness** | One change at a time, with its price, instead of a list of every risk. It works before you sign up |
+| **Craft** | 78 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
+| **Usefulness** | The next thing to change, with its price, instead of a list of every risk. It works before you sign up |
 | **Creativity and storytelling** | An invisible problem becomes visible: turn the lights off and look at the tongs |
 
 ## Run it yourself
@@ -360,7 +362,7 @@ docs/             AWS, tests, evidence, screenshots
 ## What it cannot do
 
 - It knows only what you draw. A touch you leave out is a route it cannot show.
-- It tries one change at a time, so it can miss a pair of changes that only help together.
+- It looks for one change, then for two together. Three changes that only help as a set are not found.
 - It does not measure food, and it is not a promise that a dish is free of an allergen.
 - UV powder shows where hands and tools touched. It has not been shown to move the way peanut protein does.
 - Email addresses are not confirmed at sign-up, and the app cannot delete a whole account yet.

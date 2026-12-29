@@ -1,4 +1,4 @@
-import type { Change } from "@/engine/changes";
+import { apply, type Change } from "@/engine/changes";
 import { ALLERGENS, FOOD, type Allergen, type Kitchen, type Step } from "@/engine/kitchen";
 import { route, type Hit } from "@/engine/spread";
 
@@ -53,7 +53,7 @@ export function tellChange(k: Kitchen, c: Change, allergen: Allergen) {
   if (c.do === "second") {
     const tool = k.items.find((i) => i.id === c.item)!;
     return {
-      title: `Get a ${second(tool.name)}`,
+      title: `Get a ${second(tool.kind === "fryer" ? tool.name.replace(/ oil$/i, "") : tool.name)}`,
       how: `Keep the old one for dishes with ${what}. Use the new one for everything else.`,
       cost: tool.price === undefined ? "Add your price" : `$${tool.price} once`,
     };
@@ -69,6 +69,19 @@ export function tellChange(k: Kitchen, c: Change, allergen: Allergen) {
     how: "Swap the two morning jobs. Nothing to buy.",
     cost: "$0",
   };
+}
+
+/** One change or two, each told as it stands once the one before it is made. */
+export function tellPlan(k: Kitchen, changes: Change[], allergen: Allergen) {
+  let now = k;
+  const parts = changes.map((c) => {
+    const say = tellChange(now, c, allergen);
+    now = apply(now, c, allergen);
+    return say;
+  });
+  const prices = changes.map((c) => (c.do === "second" ? k.items.find((i) => i.id === c.item)?.price : undefined));
+  const total = prices.length > 1 && prices.every((p) => p !== undefined) ? `$${prices.reduce((a, b) => a! + b!, 0)} for both` : "";
+  return { parts, total };
 }
 
 export function tellStep(k: Kitchen, s: Step) {

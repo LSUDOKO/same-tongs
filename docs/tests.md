@@ -1,13 +1,13 @@
 # Tests
 
-**72 tests.** The 60 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 22 unit, 10 database and 40 browser tests.
+**78 tests.** The 66 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 26 unit, 10 database and 42 browser tests.
 One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
 
 | Command | Needs | Tests |
 | --- | --- | ---: |
-| `npm test` | Nothing | 22 |
+| `npm test` | Nothing | 26 |
 | `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
-| `npm run test:e2e` | The app on port 3000 and the local backend | 40 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 42 |
 
 ## The two tests that matter most
 
@@ -17,7 +17,7 @@ day, touch by touch, and writes down every dish the allergen gets to. The engine
 **Does the database agree?** `tests/db/spread.test.ts` builds 1,000 random kitchens and asks Postgres and the browser's engine
 about each one. The recursive query and the TypeScript have to give the same answer every time.
 
-## Unit tests (22)
+## Unit tests (26)
 
 [`tests/blacklight.test.ts`](../tests/blacklight.test.ts)
 
@@ -37,6 +37,9 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - Three changes free every dish
 - Every change leaves a valid kitchen, and every freed dish is free when acted out
 - A change that opens a route for another allergen is never offered
+- When no single change frees a gluten dish, a second fryer and second tongs free three
+- Following the first answer each time leaves no route in the sample, for any allergen
+- Pairs match trying every two changes and acting out every day, in random kitchens
 
 [`tests/file.test.ts`](../tests/file.test.ts)
 
@@ -58,6 +61,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 
 - Tells the chips route the way you would say it
 - No screen, card or sentence calls a dish safe
+- A pair is told in order, with one price for both
 
 ## Database tests (10)
 
@@ -77,7 +81,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The pass card says what the browser says, for every allergen in the sample
 - Postgres refuses a broken drawing
 
-## Browser tests (40)
+## Browser tests (42)
 
 [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
 
@@ -118,6 +122,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The card lists what a server may say (desktop and phone)
 - The undo key takes back a change (desktop and phone)
 - Three changes free every dish, and undo brings the routes back (desktop and phone)
+- When one change is not enough, two that work together are offered (desktop and phone)
 
 ## What runs when
 
