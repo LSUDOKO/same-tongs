@@ -8,7 +8,7 @@ Same Tongs shows a small kitchen how an allergen travels by shared tools, and wh
 npm ci
 npm run lint && npm run typecheck && npm test && npm run build
 npx next start --hostname localhost -p 3000 &     # after the build
-npx playwright test sample landing accessibility  # the browser tests that need no backend
+npx playwright test sample start landing accessibility  # the browser tests that need no backend
 ```
 
 - `npm run test:db` and the `account` browser tests need the local Amplify backend (`aws amplifygen3 local run`). If you cannot run them, say so in the pull request.

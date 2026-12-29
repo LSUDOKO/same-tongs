@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ALLERGENS, ALLERGEN_IDS, KINDS, type Item, type Job, type Kind, type Kitchen } from "@/engine/kitchen";
-import { SAMPLE } from "@/engine/sample";
 import { toolArt } from "@/lib/art";
 import { download, fromFile } from "@/lib/file";
+import { menuLines } from "@/lib/menu";
 import { tellStep } from "@/lib/words";
 
 export type Mode = "food" | "pair" | "wash";
@@ -28,19 +28,25 @@ type Props = {
   job: Job | undefined;
   mode: Mode;
   first: string | null;
-  isSample: boolean;
+  /** The drawing this one started from, for kitchens kept in the browser. */
+  reset: { to: Kitchen; say: string } | null;
+  onDone: () => void;
   setMode: (m: Mode) => void;
   onJob: (id: string) => void;
   change: (next: (k: Kitchen) => Kitchen, remember?: boolean) => boolean;
 };
 
-export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, change }: Props) {
+export function Draw({ name, doc, job, mode, first, reset, setMode, onJob, onDone, change }: Props) {
   const [menu, setMenu] = useState("");
   const [fileSay, setFileSay] = useState("");
   const [toolId, setToolId] = useState<string | null>(null);
   const tool = doc.items.find((i) => i.id === toolId);
   const prep = doc.jobs.filter((j) => j.phase === "prep");
   const dishes = doc.jobs.filter((j) => j.phase === "dish");
+  const bare = dishes.filter((d) => !d.steps.length);
+  // The next dish in menu order after this one, and then round to the top.
+  const at = job ? dishes.indexOf(job) : -1;
+  const next = [...dishes.slice(at + 1), ...dishes.slice(0, Math.max(at, 0))].find((d) => bare.includes(d));
 
   const setJob = (patch: Partial<Job>, remember = true) =>
     change((k) => ({ ...k, jobs: k.jobs.map((j) => (j.id === job?.id ? { ...j, ...patch } : j)) }), remember);
@@ -81,13 +87,15 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
 
   return (
     <>
-      <div className="stack" style={{ gap: 8 }}>
+      {doc.jobs.length === 0 && <h1 style={{ fontSize: "2rem" }}>What is on your menu?</h1>}
+      {doc.jobs.length > 0 && <div className="stack" style={{ gap: 8 }}>
         <h2 style={{ fontSize: "1.1rem" }}>Morning prep, in order</h2>
         <p className="fine">The day starts clean: everything washable got a full wash after closing. If one does not, untick its full wash under Edit a tool.</p>
         {jobs(prep)}
         <h2 style={{ fontSize: "1.1rem" }}>Dishes, called in any order</h2>
         {jobs(dishes)}
-      </div>
+        {dishes.length > 0 && <p className="fine" role="status">{dishes.length - bare.length} of {dishes.length} dishes drawn</p>}
+      </div>}
 
       {job && (
         <div className="item">
@@ -132,6 +140,8 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
                 <button type="button" className="btn quiet small" disabled={prep.at(-1) === job} onClick={() => movePrep(1)}>Later</button>
               </>
             )}
+            {next && <button type="button" className="btn solid small" onClick={() => onJob(next.id)}>Next: {next.name}</button>}
+            {!bare.length && doc.jobs.some((j) => j.allergens.length) && <button type="button" className="btn solid small" onClick={onDone}>See what can spread</button>}
             <button type="button" className="btn quiet small" onClick={() => change((k) => ({ ...k, jobs: k.jobs.filter((j) => j.id !== job.id) }))}>Delete {job.phase === "prep" ? "job" : "dish"}</button>
           </div>
         </div>
@@ -146,7 +156,7 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
         <div className="row">
           {(["dish", "prep"] as const).map((phase) => (
             <button key={phase} type="button" className="btn small ink" disabled={!menu.trim()} onClick={() => {
-              if (addJobs(menu.split("\n").map((l) => l.trim()).filter(Boolean), phase)) setMenu("");
+              if (addJobs(menuLines(menu), phase)) setMenu("");
             }}>
               Add as {phase === "dish" ? "dishes" : "prep jobs"}
             </button>
@@ -209,7 +219,7 @@ export function Draw({ name, doc, job, mode, first, isSample, setMode, onJob, ch
         {fileSay && <p role="status" className="fine">{fileSay}</p>}
       </details>
 
-      {isSample && <button type="button" className="btn quiet small" onClick={() => change(() => SAMPLE)}>Put the sample back as it was</button>}
+      {reset && doc !== reset.to && <button type="button" className="btn quiet small" onClick={() => change(() => reset.to)}>{reset.say}</button>}
     </>
   );
 }

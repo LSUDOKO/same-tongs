@@ -1,13 +1,13 @@
 # Tests
 
-**78 tests.** The 66 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 26 unit, 10 database and 42 browser tests.
+**89 tests.** The 77 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 30 unit, 10 database and 49 browser tests.
 One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
 
 | Command | Needs | Tests |
 | --- | --- | ---: |
-| `npm test` | Nothing | 26 |
+| `npm test` | Nothing | 30 |
 | `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
-| `npm run test:e2e` | The app on port 3000 and the local backend | 42 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 49 |
 
 ## The two tests that matter most
 
@@ -17,7 +17,7 @@ day, touch by touch, and writes down every dish the allergen gets to. The engine
 **Does the database agree?** `tests/db/spread.test.ts` builds 1,000 random kitchens and asks Postgres and the browser's engine
 about each one. The recursive query and the TypeScript have to give the same answer every time.
 
-## Unit tests (26)
+## Unit tests (30)
 
 [`tests/blacklight.test.ts`](../tests/blacklight.test.ts)
 
@@ -57,6 +57,13 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The sample cafe > is a valid kitchen
 - The sample cafe > peanut reaches six dishes that have no peanut in them
 
+[`tests/starts.test.ts`](../tests/starts.test.ts)
+
+- The made-up sandwich kitchen is valid, has routes to find, and a first change that helps
+- The made-up truck kitchen is valid, has routes to find, and a first change that helps
+- The empty bench has tools and no dishes, and only known starts open
+- A pasted menu loses its bullets and prices, and keeps its dish names
+
 [`tests/words.test.ts`](../tests/words.test.ts)
 
 - Tells the chips route the way you would say it
@@ -81,7 +88,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The pass card says what the browser says, for every allergen in the sample
 - Postgres refuses a broken drawing
 
-## Browser tests (42)
+## Browser tests (49)
 
 [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
 
@@ -90,6 +97,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - /no-such-page has no accessibility problems
 - /pass has no accessibility problems
 - /privacy has no accessibility problems
+- /start has no accessibility problems
 - The kitchen has none in any view, lights on or off
 
 [`e2e/account.spec.ts`](../e2e/account.spec.ts)
@@ -124,10 +132,16 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - Three changes free every dish, and undo brings the routes back (desktop and phone)
 - When one change is not enough, two that work together are offered (desktop and phone)
 
+[`e2e/start.spec.ts`](../e2e/start.spec.ts)
+
+- A food truck gets its first answer in three presses, without an account (desktop and phone)
+- An empty bench walks from a pasted menu to the first route (desktop and phone)
+- Changes to a started kitchen stay in the browser and out of the sample cafe (desktop and phone)
+
 ## What runs when
 
 - **Every pull request**, in [GitHub Actions](../.github/workflows/ci.yml): lint, types, unit tests, the production build, and the browser tests for
-  the sample cafe, the front page and accessibility.
+  the sample cafe, starting a kitchen, the front page and accessibility.
 - **Before a deploy**, on a laptop with the local backend: the database tests and the account journeys as well.
 
 ## Lighthouse

@@ -53,7 +53,7 @@ export function CardView({ id, name, doc, present, allergen, settled, onPick }: 
     e.preventDefault();
     if (!id) {
       setRow({ confirmed_by: by.trim(), confirmed_at: new Date().toISOString(), revision, result: live });
-      return setSay("Confirmed on this screen only. Draw your own kitchen to keep and share a card.");
+      return setSay("Confirmed on this screen only. To keep and share a card, copy this kitchen into an account under My kitchens.");
     }
     setBusy(true);
     const { data, error } = await backend()!.from("cards").insert({ kitchen_id: id, confirmed_by: by.trim() }).select("confirmed_by, confirmed_at, revision, result").single();

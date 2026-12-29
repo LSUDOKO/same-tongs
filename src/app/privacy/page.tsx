@@ -5,7 +5,7 @@ import { Brand } from "@/components/Logo";
 export const metadata: Metadata = { title: "What we keep", description: "What Same Tongs stores and who can see it." };
 
 const ANSWERS: [string, string][] = [
-  ["Without an account", "Nothing leaves your browser. Changes to the sample cafe are kept on your device only."],
+  ["Without an account", "Nothing leaves your browser. Changes to the sample cafe, and a kitchen you draw without an account, are kept on your device only."],
   ["With an account", "We keep your email address, a name made from the part before its @, a scrambled form of your password, your kitchens, the cards you confirmed with the first name you typed, and your blacklight checks."],
   ["Who can see a kitchen", "Only the account that drew it. The database enforces this, not the page."],
   ["Who can see a shared card", "Anyone who has its private link. They see the card and the kitchen's name, never the drawing. Stop sharing and the link stops working."],

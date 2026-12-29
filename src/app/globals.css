@@ -274,3 +274,11 @@ button { cursor: pointer; }
 /* Missing page and failure page */
 .lost { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 18px; padding: 24px; text-align: center; }
 .lost img { height: min(38svh, 340px); width: auto; }
+
+/* Choosing a kitchen to start from */
+.starts { width: min(100% - 24px, 1100px); margin: clamp(24px, 6vw, 72px) auto 80px; display: grid; gap: 28px; }
+.start-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.start-cards .panel { grid-template-rows: auto auto 1fr auto auto; }
+.start-art { display: flex; justify-content: center; }
+.start-art img { width: 33%; max-width: 96px; height: auto; aspect-ratio: 1; object-fit: contain; }
+@media (max-width: 800px) { .start-cards { grid-template-columns: minmax(0, 1fr); } }

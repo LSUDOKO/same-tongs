@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Live on AWS Amplify" src="https://img.shields.io/badge/AWS%20Amplify%20Gen%203-live-7b4dff?style=for-the-badge&labelColor=1d1230">
-  <a href="docs/tests.md"><img alt="78 tests" src="https://img.shields.io/badge/tests-78-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
+  <a href="docs/tests.md"><img alt="89 tests" src="https://img.shields.io/badge/tests-89-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="https://github.com/LSUDOKO/same-tongs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/LSUDOKO/same-tongs/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=1d1230"></a>
   <a href="#fast-and-open-to-everyone"><img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/accessibility-100-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-ff5a3c?style=for-the-badge&labelColor=1d1230"></a>
@@ -45,11 +45,12 @@ opens without an account.
 | --- | --- |
 | **Live app**, on Amplify Hosting | [same-tongs.amplify.app](https://same-tongs.amplify.app) |
 | **Sample cafe**, no account needed | [same-tongs.amplify.app/kitchen](https://same-tongs.amplify.app/kitchen) |
-| Draw your own kitchen, free account | [same-tongs.amplify.app/mine](https://same-tongs.amplify.app/mine) |
+| Draw your own kitchen, no account needed | [same-tongs.amplify.app/start](https://same-tongs.amplify.app/start) |
+| Keep it in a free account and share cards | [same-tongs.amplify.app/mine](https://same-tongs.amplify.app/mine) |
 | What we keep about you | [same-tongs.amplify.app/privacy](https://same-tongs.amplify.app/privacy) |
 | The AWS part, with real command output | [docs/aws.md](docs/aws.md) |
 | How Agent Toolkit for AWS was used | [docs/built-with-agent-toolkit.md](docs/built-with-agent-toolkit.md) |
-| All 78 tests, by name | [docs/tests.md](docs/tests.md) |
+| All 89 tests, by name | [docs/tests.md](docs/tests.md) |
 | 19 screenshots with captions | [docs/proof](docs/proof/README.md) |
 | A source for every research number | [docs/evidence.md](docs/evidence.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
@@ -84,6 +85,7 @@ and puts the one that frees the most dishes first.
 3. Press **Find the change that stops it**, then **Make this change** three times. No routes are left.
 4. Open **Blacklight** and tap the side towel. It glows, and nobody drew it. The app asks which touch is missing.
 5. Open **Card**. That is what a server sees at the pass.
+6. Press **Draw yours**. Pick the made-up sandwich bar or food truck, press an allergen, and change it until it is your kitchen.
 
 ## See it working
 
@@ -124,7 +126,8 @@ Recorded from the live site on 27 December 2026. Real clicks, real answers.
 
 | Feature | What it does | Code | Proof |
 | --- | --- | --- | --- |
-| **Draw** | Drag tools, tap touches in order, add full washes, undo with a button or Ctrl+Z | [Draw.tsx](src/components/workspace/Draw.tsx) | [Screen](docs/proof/09-draw.jpg) |
+| **Start without an account** | Two made-up kitchens and an empty bench. The first answer takes three presses. The drawing stays in the browser until you copy it to an account | [starts.ts](src/engine/starts.ts) | [Test](e2e/start.spec.ts) |
+| **Draw** | Paste a menu, bullets and prices are left out. Drag tools, tap touches in order, add full washes, undo with a button or Ctrl+Z | [Draw.tsx](src/components/workspace/Draw.tsx) | [Screen](docs/proof/09-draw.jpg) |
 | **Spread** | Everything an allergen can reach, and the shortest route to any dish, for the 14 allergens on EU menus | [spread.ts](src/engine/spread.ts) | [Screen](docs/proof/06-route-to-the-chips.jpg) |
 | **Fix** | Tries second tools, full washes and swapped morning jobs. Ranks by dishes freed, then by effort. When no single change helps, it finds two that work together | [changes.ts](src/engine/changes.ts) | [Screen](docs/proof/07-fix-ranked.jpg) |
 | **Blacklight** | Compares a real powder check with the drawing. A glow can add a route. A dark tool never removes one | [blacklight.ts](src/engine/blacklight.ts) | [Screen](docs/proof/10-blacklight.jpg) |
@@ -250,13 +253,13 @@ Deployments, environments, response headers and limits are in [docs/aws.md](docs
 
 <img src="docs/media/thousand-kitchens.webp" alt="Animation: two walls fill up with 1,000 random kitchens, one worked out in the browser and one inside the database. All agree" width="100%">
 
-**78 tests.** The 66 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
+**89 tests.** The 77 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
 
 | Suite | Passing | What it proves |
 | --- | ---: | --- |
-| `npm test` | **26** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
+| `npm test` | **30** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
 | `npm run test:db` | **10** | Postgres against the engine on 1,000 random kitchens. Seven tests cover who can read, change and share what |
-| `npm run test:e2e` | **42** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
+| `npm run test:e2e` | **49** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
 
 GitHub Actions runs lint, types, the unit tests, the build and the browser tests that need no backend on every pull
 request. The database tests and the account journeys run against the local Amplify backend before a deploy.
@@ -315,7 +318,7 @@ month for one kitchen and $49 for up to twenty. We have not tested them with any
 | Criterion | What to look at |
 | --- | --- |
 | **Technical innovation** | The same graph rules in TypeScript and in a recursive Postgres query, compared on 1,000 random kitchens. The backend is part of the answer, not only storage |
-| **Craft** | 78 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
+| **Craft** | 89 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
 | **Usefulness** | The next thing to change, with its price, instead of a list of every risk. It works before you sign up |
 | **Creativity and storytelling** | An invisible problem becomes visible: turn the lights off and look at the tongs |
 

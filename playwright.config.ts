@@ -10,6 +10,6 @@ export default defineConfig({
   use: { baseURL: process.env.BASE_URL ?? "http://localhost:3000", channel: "chrome", launchOptions: { executablePath: process.env.CHROME_PATH }, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" }, testMatch: /sample/ },
+    { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" }, testMatch: /sample|start/ },
   ],
 });
