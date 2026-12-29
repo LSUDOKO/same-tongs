@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Live on AWS Amplify" src="https://img.shields.io/badge/AWS%20Amplify%20Gen%203-live-7b4dff?style=for-the-badge&labelColor=1d1230">
-  <a href="docs/tests.md"><img alt="71 tests passing" src="https://img.shields.io/badge/tests-71%20passing-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
+  <a href="docs/tests.md"><img alt="72 tests" src="https://img.shields.io/badge/tests-72-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="https://github.com/LSUDOKO/same-tongs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/LSUDOKO/same-tongs/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=1d1230"></a>
   <a href="#fast-and-open-to-everyone"><img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/accessibility-100-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-ff5a3c?style=for-the-badge&labelColor=1d1230"></a>
@@ -49,7 +49,7 @@ opens without an account.
 | What we keep about you | [same-tongs.amplify.app/privacy](https://same-tongs.amplify.app/privacy) |
 | The AWS part, with real command output | [docs/aws.md](docs/aws.md) |
 | How Agent Toolkit for AWS was used | [docs/built-with-agent-toolkit.md](docs/built-with-agent-toolkit.md) |
-| All 71 tests, by name | [docs/tests.md](docs/tests.md) |
+| All 72 tests, by name | [docs/tests.md](docs/tests.md) |
 | 19 screenshots with captions | [docs/proof](docs/proof/README.md) |
 | A source for every research number | [docs/evidence.md](docs/evidence.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
@@ -248,13 +248,13 @@ Deployments, environments, response headers and limits are in [docs/aws.md](docs
 
 <img src="docs/media/thousand-kitchens.webp" alt="Animation: two walls fill up with 1,000 random kitchens, one worked out in the browser and one inside the database. All agree" width="100%">
 
-**71 tests, all passing on 27 December 2026.** [Every one by name](docs/tests.md).
+**72 tests.** The 60 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
 
 | Suite | Passing | What it proves |
 | --- | ---: | --- |
 | `npm test` | **22** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
 | `npm run test:db` | **10** | Postgres against the engine on 1,000 random kitchens. Seven tests cover who can read, change and share what |
-| `npm run test:e2e` | **39** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
+| `npm run test:e2e` | **40** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
 
 GitHub Actions runs lint, types, the unit tests, the build and the browser tests that need no backend on every pull
 request. The database tests and the account journeys run against the local Amplify backend before a deploy.
@@ -313,7 +313,7 @@ month for one kitchen and $49 for up to twenty. We have not tested them with any
 | Criterion | What to look at |
 | --- | --- |
 | **Technical innovation** | The same graph rules in TypeScript and in a recursive Postgres query, compared on 1,000 random kitchens. The backend is part of the answer, not only storage |
-| **Craft** | 71 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
+| **Craft** | 72 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
 | **Usefulness** | One change at a time, with its price, instead of a list of every risk. It works before you sign up |
 | **Creativity and storytelling** | An invisible problem becomes visible: turn the lights off and look at the tongs |
 
