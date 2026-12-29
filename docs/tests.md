@@ -1,13 +1,13 @@
 # Tests
 
-71 tests, all passing on 27 December 2026 on Node 24: 22 unit, 10 database and 39 browser tests.
+**72 tests.** The 60 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 22 unit, 10 database and 40 browser tests.
 One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
 
 | Command | Needs | Tests |
 | --- | --- | ---: |
 | `npm test` | Nothing | 22 |
 | `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
-| `npm run test:e2e` | The app on port 3000 and the local backend | 39 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 40 |
 
 ## The two tests that matter most
 
@@ -77,7 +77,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The pass card says what the browser says, for every allergen in the sample
 - Postgres refuses a broken drawing
 
-## Browser tests (39)
+## Browser tests (40)
 
 [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
 
@@ -100,6 +100,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The lights button waits until a press can work
 - A computer that draws 3D in software gets the picture of the tongs, so presses still work
 - The headline never covers the lights button while its words fly in
+- The words stay on the plain wall at every width, and nothing jumps
 - With reduced motion every section is readable without scrolling effects
 
 [`e2e/sample.spec.ts`](../e2e/sample.spec.ts)

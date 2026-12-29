@@ -57,3 +57,33 @@ test("the headline never covers the lights button while its words fly in", async
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
   await expect(page.locator(".landing")).toHaveAttribute("data-lights", "off");
 });
+
+test("the words stay on the plain wall at every width, and nothing jumps", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => ((window as unknown as { shift: number }).shift = ((window as unknown as { shift: number }).shift ?? 0) + (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1366, 768], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Turn the lights off" })).toBeEnabled();
+    const at = await page.evaluate(() => {
+      const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+      const wall = box(".hero-room .calm");
+      const [, n, unit] = getComputedStyle(document.querySelector(".hero-room .calm")!).backgroundImage.match(/\) ([\d.]+)(%|px)/)!;
+      const plain = (size: number) => (unit === "%" ? (size * Number(n)) / 100 : Number(n));
+      const words = [...document.querySelectorAll(".hero h1 span")].flatMap((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e.firstChild!);
+        return [...range.getClientRects()].map((r) => r.right);
+      });
+      return {
+        right: Math.max(...words), plainRight: plain(wall.width),
+        bottom: Math.max(...[...document.querySelectorAll(".hero-copy .btn")].map((b) => b.getBoundingClientRect().bottom)), plainBottom: wall.top + plain(wall.height),
+      };
+    });
+    if (width > 960) expect(at.right, `${width}`).toBeLessThanOrEqual(at.plainRight);
+    else expect(at.bottom, `${width}`).toBeLessThanOrEqual(at.plainBottom);
+    expect(await page.evaluate(() => (window as unknown as { shift?: number }).shift ?? 0), `${width}`).toBeLessThan(0.01);
+  }
+});

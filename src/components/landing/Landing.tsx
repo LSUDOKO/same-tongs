@@ -123,15 +123,15 @@ export function Landing() {
 
       <main id="main">
         <section className="hero">
-          <div className="hero-room"><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /><img className="night" src="/art/kitchen-night.webp" alt="" fetchPriority="low" data-on={dark} /></div>
+          <div className="hero-room"><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /><img className="night" src="/art/kitchen-night.webp" alt="" fetchPriority="low" data-on={dark} /><i className="calm" data-on={!dark} /><i className="calm night" data-on={dark} /></div>
           <div className="hero-tongs" aria-hidden="true">{show3d ? <Tongs3D pose={pose} active={heroSeen} /> : <img src="/art/t-tongs.webp" alt="" />}</div>
           <div className="hero-copy">
             <h1><span>The chips have no nuts in them.</span> <span className="lit-line">The tongs do.</span></h1>
+            <p>Same Tongs shows a small kitchen where an allergen travels, and the one change that stops it.</p>
             <div className="row">
               <button type="button" className="btn solid big-btn" disabled={!awake} aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? "Turn the lights on" : "Turn the lights off"}</button>
               <Link className="btn glass big-btn" href="/kitchen">Try the sample cafe</Link>
             </div>
-            <p>Same Tongs shows a small kitchen where an allergen travels, and the one change that stops it.</p>
           </div>
         </section>
 
