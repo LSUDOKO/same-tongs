@@ -27,6 +27,18 @@ test("three changes free every dish, and undo brings the routes back", async ({ 
   await expect(page.getByRole("heading", { name: "6 dishes to free. Start here." })).toBeVisible();
 });
 
+test("when one change is not enough, two that work together are offered", async ({ page }) => {
+  await pick(page, "Gluten");
+  await tab(page, "Fix");
+  await page.getByRole("button", { name: "Make this change" }).first().click();
+  await expect(page.getByRole("heading", { name: "4 dishes to free. This takes two changes." })).toBeVisible();
+  await expect(page.getByText("Together they free 3 of 4:").first()).toBeVisible();
+  await page.getByRole("button", { name: "Make both changes" }).first().click();
+  await expect(page.getByRole("heading", { name: "Get a second steel tray" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("heading", { name: "4 dishes to free. This takes two changes." })).toBeVisible();
+});
+
 test("drawing a full wash after the satay changes the answer, and survives a reload", async ({ page, isMobile }) => {
   await tab(page, "Draw");
   await page.locator('.plate[data-id="satay"]').click();

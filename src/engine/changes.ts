@@ -1,5 +1,5 @@
 import { ALLERGEN_IDS, type Allergen, type Item, type Job, type Kitchen, type Step } from "./kitchen";
-import { contains, reachedDishes, spread } from "./spread";
+import { contains, reachedDishes, route, spread, type Hit } from "./spread";
 
 export type Change =
   | { do: "second"; item: string }
@@ -7,6 +7,8 @@ export type Change =
   | { do: "swap"; first: string; second: string };
 
 export type Outcome = { change: Change; freed: string[]; left: string[] };
+/** Two changes, to be made in this order. */
+export type Pair = { changes: [Change, Change]; freed: string[]; left: string[] };
 
 export const twinId = (k: Kitchen, item: string) => {
   for (let n = 2; ; n++) {
@@ -68,20 +70,91 @@ export function candidates(k: Kitchen, allergen: Allergen): Change[] {
 
 const COST = { swap: 0, second: 1, wash: 2 } as const;
 
+const reached = (k: Kitchen, allergen: Allergen) => reachedDishes(k, spread(k, contains(k, allergen)));
+
+/** What a changed kitchen frees of the dishes in `before`. `left` is only complete when something was freed. */
+function compare(then: Kitchen, allergen: Allergen, before: string[]) {
+  const left = reachedDishes(then, spread(then, contains(then, allergen), before));
+  return { left, freed: before.filter((d) => !left.includes(d)) };
+}
+
+/** Tells whether a changed kitchen has a route, for any allergen, that `k` did not have. */
+function opensRoute(k: Kitchen, allergen: Allergen) {
+  const before = reached(k, allergen);
+  const others = ALLERGEN_IDS.filter((a) => a !== allergen && contains(k, a).length > 0);
+  const routes = (kitchen: Kitchen) => others.flatMap((a) => reached(kitchen, a).map((d) => `${a}/${d}`));
+  const known = new Set(routes(k));
+  return (then: Kitchen, left: string[]) => !left.every((d) => before.includes(d)) || !routes(then).every((r) => known.has(r));
+}
+
+/** Could this change break this route? A change that touches no part of a route leaves it as it was. */
+function cuts(k: Kitchen, change: Change, path: Hit[]) {
+  if (change.do === "swap") return path.some((h) => k.jobs.find((j) => j.id === h.job)!.phase === "prep");
+  if (change.do === "second") return path.some((h) => h.on === change.item);
+  return path.some((h, i) => h.on === change.item && h.job === change.job && path[i + 1]?.via === "carried");
+}
+
 /** Every candidate that frees at least one dish and opens no new route for any allergen, best first. */
 export function rank(k: Kitchen, allergen: Allergen): Outcome[] {
-  const reached = (kitchen: Kitchen) => reachedDishes(kitchen, spread(kitchen, contains(kitchen, allergen)));
-  const before = reached(k);
-  const others = ALLERGEN_IDS.filter((a) => a !== allergen && contains(k, a).length > 0);
-  const routes = (kitchen: Kitchen) => others.flatMap((a) => reachedDishes(kitchen, spread(kitchen, contains(kitchen, a))).map((d) => `${a}/${d}`));
-  const known = new Set(routes(k));
+  const now = spread(k, contains(k, allergen));
+  const before = reachedDishes(k, now);
+  const paths = before.map((d) => route(now.food.get(d)!));
+  const opens = opensRoute(k, allergen);
   return candidates(k, allergen)
+    .filter((c) => paths.some((path) => cuts(k, c, path)))
     .map((change) => {
-      const left = reached(apply(k, change, allergen));
-      return { change, left, freed: before.filter((d) => !left.includes(d)) };
+      const then = apply(k, change, allergen);
+      const { left, freed } = compare(then, allergen, before);
+      return { change, then, left, freed };
     })
-    .filter((o) => o.freed.length > 0 && o.left.every((d) => before.includes(d)) && routes(apply(k, o.change, allergen)).every((r) => known.has(r)))
+    .filter((o) => o.freed.length > 0 && !opens(o.then, o.left))
+    .map(({ change, freed, left }) => ({ change, freed, left }))
     .sort((a, b) => b.freed.length - a.freed.length || COST[a.change.do] - COST[b.change.do]);
+}
+
+/**
+ * Pairs of changes that free a dish together, best first. For when no single change frees one.
+ *
+ * Trying every pair would be slow in a big kitchen. Instead, follow one dish at a time: a pair that
+ * frees it must break the route we know, and then the next route that turns up behind it.
+ */
+export function rankPairs(k: Kitchen, allergen: Allergen): Pair[] {
+  const before = reached(k, allergen);
+  const opens = opensRoute(k, allergen);
+  const steps = new Map<string, { then: Kitchen; next: Change[]; food: Map<string, Hit> }>();
+  const after = (from: Kitchen, change: Change) => {
+    const key = JSON.stringify(change);
+    if (!steps.has(key)) {
+      const then = apply(from, change, allergen);
+      steps.set(key, { then, next: candidates(then, allergen), food: spread(then, contains(then, allergen)).food });
+    }
+    return steps.get(key)!;
+  };
+  const first = candidates(k, allergen);
+  const now = spread(k, contains(k, allergen)).food;
+  const tried = new Set<string>();
+  const found = new Map<string, Pair>();
+  for (const dish of before)
+    for (const a of first.filter((c) => cuts(k, c, route(now.get(dish)!)))) {
+      const one = after(k, a);
+      const behind = one.food.get(dish);
+      if (!behind) continue;
+      for (const b of one.next.filter((c) => cuts(one.then, c, route(behind)))) {
+        // Washing the new tool reads better after buying it, and that order turns up as well.
+        if (a.do === "wash" && b.do === "second" && a.item === b.item && !k.jobs.find((j) => j.id === a.job)!.allergens.includes(allergen)) continue;
+        const key = JSON.stringify([a, b]);
+        if (tried.has(key)) continue;
+        tried.add(key);
+        const then = apply(one.then, b, allergen);
+        const { left, freed } = compare(then, allergen, before);
+        // The same two changes in the other order give the same kitchen. Swaps are the exception.
+        const both = a.do === "swap" && b.do === "swap" ? key : [JSON.stringify(a), JSON.stringify(b)].sort().join();
+        if (freed.length && !found.has(both) && !opens(then, left)) found.set(both, { changes: [a, b], freed, left });
+      }
+    }
+  const effort = (p: Pair) => COST[p.changes[0].do] + COST[p.changes[1].do];
+  const price = (p: Pair) => p.changes.reduce((sum, c) => sum + (c.do === "second" ? (k.items.find((i) => i.id === c.item)?.price ?? 0) : 0), 0);
+  return [...found.values()].sort((a, b) => b.freed.length - a.freed.length || effort(a) - effort(b) || price(a) - price(b));
 }
 
 /** Tools the allergen gets to that can be washed, and those that cannot. */

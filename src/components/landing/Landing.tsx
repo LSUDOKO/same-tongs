@@ -36,7 +36,7 @@ const FACTS = [
 const HOW = [
   { when: "Before opening", what: "Draw the bench", text: "Put your tools where they live. Tap the ones each dish touches, in order." },
   { when: "Then", what: "Turn the lights off", text: "Pick an allergen. Everything it can reach glows, with the route that took it there." },
-  { when: "Then", what: "Make one change", text: "Second tools, full washes and swapped morning jobs are tried one at a time. The one that frees the most dishes comes first." },
+  { when: "Then", what: "Make one change", text: "Second tools, full washes and swapped morning jobs are tried for you. The one that frees the most dishes comes first. If one is not enough, you get two that work together." },
   { when: "At 12:40", what: "Read the card", text: "The server opens the card for the pass, and knows what to say and what to ask." },
 ];
 
