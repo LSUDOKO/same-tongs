@@ -12,7 +12,7 @@ const problems = async (page: Page) => {
 test.setTimeout(150_000);
 test.use({ reducedMotion: "reduce" });
 
-for (const path of ["/", "/privacy", "/mine", "/pass", "/no-such-page"])
+for (const path of ["/", "/privacy", "/start", "/mine", "/pass", "/no-such-page"])
   test(`${path} has no accessibility problems`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading").first()).toBeVisible();

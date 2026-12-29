@@ -220,7 +220,7 @@ export function Landing() {
           <img src="/art/kitchen-night.webp" alt="" loading="lazy" />
           <div className="wrap">
             <h2>Find out what your tongs touched today.</h2>
-            <div className="row"><Link className="btn solid big-btn" href="/mine">Draw your kitchen</Link><Link className="btn glass big-btn" href="/kitchen">Open the sample cafe</Link></div>
+            <div className="row"><Link className="btn solid big-btn" href="/start">Draw your kitchen</Link><Link className="btn glass big-btn" href="/kitchen">Open the sample cafe</Link></div>
           </div>
           <img className="wave" src="/art/pinch.webp" alt="" loading="lazy" />
         </section>

@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readCheck, type Marks } from "@/engine/blacklight";
 import { ALLERGENS, ALLERGEN_IDS, FOOD, type Allergen, type Item, type Kitchen, type Step } from "@/engine/kitchen";
-import { SAMPLE } from "@/engine/sample";
+import { isStart } from "@/engine/starts";
 import { contains, reachedDishes, route, spread } from "@/engine/spread";
-import { useKitchen, type Save } from "@/lib/use-kitchen";
+import { baseOf, useKitchen, type Local, type Save } from "@/lib/use-kitchen";
 import { Bench, type Answer } from "../Bench";
 import { Brand } from "../Logo";
 import { Blacklight } from "./Blacklight";
@@ -30,9 +30,15 @@ const SAVED: Record<Save, string> = {
 export default function Workspace() {
   const params = useSearchParams();
   const id = params.get("id");
-  const { loaded, save, refused, change, undo, rename } = useKitchen(id);
+  const start = params.get("start");
+  const which = isStart(start) ? start : "sample";
+  return <Open key={id ?? which} id={id} which={which} />;
+}
+
+function Open({ id, which }: { id: string | null; which: Local }) {
+  const { loaded, save, refused, change, undo, rename } = useKitchen(id, which);
   if (loaded.state !== "ready") return <Waiting state={loaded.state} />;
-  return <Room key={loaded.id} {...{ save, refused, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
+  return <Room {...{ which, save, refused, change, undo, rename }} id={loaded.id} name={loaded.name} doc={loaded.doc} canUndo={loaded.past.length > 0} />;
 }
 
 function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
@@ -59,6 +65,7 @@ function Waiting({ state }: { state: "loading" | "missing" | "unreachable" }) {
 
 type Room = {
   id: string | null;
+  which: Local;
   name: string;
   doc: Kitchen;
   save: Save;
@@ -69,9 +76,11 @@ type Room = {
   rename: (name: string) => void;
 };
 
-function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: Room) {
+function Room({ id, which, name, doc, save, refused, canUndo, change, undo, rename }: Room) {
+  const base = baseOf(which).doc;
+  const own = id !== null || which !== "sample";
   const present = ALLERGEN_IDS.filter((a) => contains(doc, a).length > 0);
-  const [tab, setTab] = useState<Tab>(id && !doc.jobs.length ? "draw" : "spread");
+  const [tab, setTab] = useState<Tab>(doc.jobs.length ? "spread" : "draw");
   const [wanted, setAllergen] = useState<Allergen | null>(null);
   const [dish, setDish] = useState<string | null>(null);
   const [job, setJob] = useState<string | null>(doc.jobs[0]?.id ?? null);
@@ -168,12 +177,12 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
         }}
       >
         <Brand />
-        <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!id} onChange={(e) => rename(e.target.value || "My kitchen")} />
+        <input className="inline-input hide-small" style={{ maxWidth: 260, minHeight: 42, borderRadius: 99, textAlign: "center" }} aria-label="Kitchen name" value={name} maxLength={60} disabled={!own} onChange={(e) => rename(e.target.value || "My kitchen")} />
         <div className="row" style={{ flexWrap: "nowrap" }}>
           <span className={save === "offline" || save === "conflict" ? "fine" : "fine hide-small"} role="status">{SAVED[save]}</span>
-          {!id && doc !== SAMPLE && <button type="button" className="btn quiet small hide-small" onClick={() => change(() => SAMPLE)}>Start again</button>}
+          {!id && doc !== base && <button type="button" className="btn quiet small hide-small" onClick={() => change(() => base)}>Start again</button>}
           <button type="button" className="btn quiet small" onClick={undo} disabled={!canUndo}>Undo</button>
-          <Link className="btn ink small" href="/mine">{id ? "My kitchens" : "Draw yours"}</Link>
+          <Link className="btn ink small" href={own ? "/mine" : "/start"}>{id ? "My kitchens" : own ? "Save it" : "Draw yours"}</Link>
         </div>
       </header>
 
@@ -226,6 +235,12 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
 
         <div className="stack" id="panel" tabIndex={-1}>
           {refused && <p className="notice no-print" role="alert">That was not added. One job holds up to 24 steps, and one kitchen up to 60 tools and 80 dishes and jobs.</p>}
+          {!id && own && doc === base && base.jobs.length > 0 && tab !== "draw" && (
+            <div className="item row spread-apart no-print" style={{ display: "flex" }}>
+              <p>This {name.toLowerCase()} is made up. Change it until it is yours.</p>
+              <button type="button" className="btn ink small" onClick={() => setTab("draw")}>Make it mine</button>
+            </div>
+          )}
           <div className="tabs glass no-print" role="tablist" aria-label="Views">
             {(Object.keys(TABS) as Tab[]).map((t) => (
               <button
@@ -247,8 +262,8 @@ function Room({ id, name, doc, save, refused, canUndo, change, undo, rename }: R
           <section className="panel glass stack" id="view" role="tabpanel" aria-labelledby={`tab-${tab}`}>
             {tab === "spread" && <SpreadView {...{ doc, allergen, dish, answers }} s={s} onPick={setAllergen} onDish={setDish} present={present} onFix={() => setTab("fix")} />}
             {tab === "fix" && <Fix {...{ doc, allergen, present }} onPick={setAllergen} onKeep={change} />}
-            {tab === "draw" && <Draw {...{ name, doc, mode, setMode, change, first }} job={jobOn} onJob={setJob} isSample={!id} />}
-            {tab === "check" && <Blacklight key={id ?? "sample"} {...{ id, doc, dusted, marks, setMarks }} setDusted={setDusted} read={readCheck(doc, dusted, marks)} onAdd={change} />}
+            {tab === "draw" && <Draw {...{ name, doc, mode, setMode, change, first }} job={jobOn} onJob={setJob} onDone={() => setTab("spread")} reset={id ? null : { to: base, say: which === "sample" ? "Put the sample back as it was" : "Start this kitchen again" }} />}
+            {tab === "check" && <Blacklight {...{ id, doc, dusted, marks, setMarks }} setDusted={setDusted} read={readCheck(doc, dusted, marks)} onAdd={change} />}
             {tab === "card" && <CardView {...{ id, name, doc, present }} allergen={allergen ?? present[0] ?? null} onPick={setAllergen} settled={save === "saved" || save === "browser"} />}
           </section>
         </div>

@@ -16,9 +16,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      # The sample cafe needs no backend, so the runner can try it in a real browser.
+      # Kitchens in the browser need no backend, so the runner can try it in a real browser.
       - name: Browser tests
         run: |
           npx next start --hostname localhost -p 3000 &
           timeout 30 bash -c 'until curl -sf localhost:3000 >/dev/null; do sleep 1; done'
-          npx playwright test sample landing accessibility
+          npx playwright test sample start landing accessibility

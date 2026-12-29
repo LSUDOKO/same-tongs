@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
+import { STARTS, type Start } from "@/engine/starts";
 import { backend } from "./backend";
 import { same } from "./same";
 
@@ -12,23 +13,29 @@ export type Loaded =
   | Ready;
 type Ready = { state: "ready"; id: string | null; name: string; doc: Kitchen; past: Kitchen[] };
 
-const SAMPLE_KEY = "same-tongs:sample";
+/** Kitchens that live in this browser: the sample cafe, or one the visitor started without an account. */
+export type Local = "sample" | Start;
+const key = (which: Local) => `same-tongs:${which}`;
+export const baseOf = (which: Local) => (which === "sample" ? { name: "The sample cafe", doc: SAMPLE } : STARTS[which]);
 const HISTORY = 60;
 
-/** The sample cafe as this visitor left it. */
-export function readSample(): Kitchen {
+/** A kitchen as this visitor left it, or null when they never changed it. */
+export function readKept(which: Local): { name: string; doc: Kitchen } | null {
   try {
-    const kept = Kitchen.safeParse(JSON.parse(localStorage.getItem(SAMPLE_KEY) ?? "null"));
-    return kept.success ? kept.data : SAMPLE;
+    const kept = JSON.parse(localStorage.getItem(key(which)) ?? "null");
+    // Browsers that saved the sample before kitchens had names hold the bare drawing.
+    const doc = Kitchen.safeParse(kept?.doc ?? kept);
+    if (!doc.success) return null;
+    return { name: typeof kept.name === "string" && kept.name.trim() ? kept.name.slice(0, 60) : baseOf(which).name, doc: doc.data };
   } catch {
-    return SAMPLE;
+    return null;
   }
 }
 
-/** The drawing on screen. With no id it is the sample cafe, kept in this browser only. */
-export function useKitchen(id: string | null) {
+/** The drawing on screen. With no id it is one kept in this browser only. */
+export function useKitchen(id: string | null, which: Local = "sample") {
   const [loaded, setLoaded] = useState<Loaded>(() =>
-    id ? { state: "loading" } : { state: "ready", id: null, name: "The sample cafe", doc: readSample(), past: [] },
+    id ? { state: "loading" } : { state: "ready", id: null, ...(readKept(which) ?? baseOf(which)), past: [] },
   );
   const [save, setSave] = useState<Save>(id ? "saved" : "browser");
   const version = useRef(0);
@@ -62,9 +69,9 @@ export function useKitchen(id: string | null) {
     if (loaded.state !== "ready" || !dirty.current) return;
     if (!loaded.id) {
       try {
-        localStorage.setItem(SAMPLE_KEY, JSON.stringify(loaded.doc));
+        localStorage.setItem(key(which), JSON.stringify({ name: loaded.name, doc: loaded.doc }));
       } catch {
-        // A full or blocked store only means the sample resets on the next visit.
+        // A full or blocked store only means the drawing resets on the next visit.
       }
       return;
     }
@@ -101,7 +108,7 @@ export function useKitchen(id: string | null) {
       clearTimeout(timer);
       clearTimeout(retry);
     };
-  }, [loaded]);
+  }, [loaded, which]);
 
   // Going to another page of the app stores the last edit at once instead of dropping it.
   useEffect(() => () => {

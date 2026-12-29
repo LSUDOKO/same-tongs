@@ -7,14 +7,12 @@ import { Brand } from "@/components/Logo";
 import { SignIn } from "@/components/SignIn";
 import type { Kitchen } from "@/engine/kitchen";
 import { SAMPLE } from "@/engine/sample";
+import { STARTER, STARTS, type Start } from "@/engine/starts";
 import { backend } from "@/lib/backend";
-import { readSample } from "@/lib/use-kitchen";
+import { readKept } from "@/lib/use-kitchen";
 import { useSession } from "@/lib/use-session";
 
 type Row = { id: string; name: string; updated_at: string; revision: number; cards: { confirmed_at: string; revision: number }[] };
-
-/** A bench with the usual tools on it, so nobody starts from an empty screen. */
-const STARTER: Kitchen = { items: SAMPLE.items.filter((i) => ["board", "knife", "grill", "fryer", "tongs", "tray", "cloth"].includes(i.id)), jobs: [] };
 
 export function Mine() {
   const router = useRouter();
@@ -22,6 +20,8 @@ export function Mine() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [say, setSay] = useState("");
   const signedIn = session.state === "in";
+  // Kitchens this visitor drew before they had an account. Read only after the sign-in check, so never on the server.
+  const kept = session.state !== "checking" ? (Object.keys(STARTS) as Start[]).flatMap((s) => { const k = readKept(s); return k ? [{ start: s, ...k }] : []; }) : [];
 
   const load = useCallback(async () => {
     const { data, error } = await backend()!
@@ -65,13 +65,16 @@ export function Mine() {
         {session.state === "unreachable" && (
           <div className="panel glass stack" style={{ maxWidth: 480 }}>
             <h1 style={{ fontSize: "2rem" }}>We cannot reach accounts right now</h1>
-            <p>The sample cafe works without one, and keeps your changes in this browser.</p>
-            <Link className="btn solid" href="/kitchen">Open the sample cafe</Link>
+            <p>You can still draw a kitchen without one. It stays in this browser.</p>
+            <Link className="btn solid" href="/start">Draw a kitchen without an account</Link>
           </div>
         )}
         {session.state === "out" && (
           <div className="row" style={{ justifyContent: "center", gap: 40, alignItems: "end" }}>
-            <SignIn onDone={refresh} />
+            <div className="stack" style={{ maxWidth: 440 }}>
+              {kept.length > 0 && <p className="notice">{kept.map((k) => k.name).join(" and ")} stays in this browser. Once you are in, you can copy it to your account.</p>}
+              <SignIn onDone={refresh} />
+            </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized */}
             <img className="hide-small" src="/art/meera.webp" alt="" width={230} height={506} />
           </div>
@@ -82,9 +85,15 @@ export function Mine() {
               <h1 style={{ fontSize: "clamp(2.2rem, 5vw, 3.4rem)" }}>My kitchens</h1>
               <div className="row">
                 <button type="button" className="btn solid" onClick={() => create("My kitchen", STARTER)}>Draw a new kitchen</button>
-                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", readSample())}>Copy the sample</button>
+                <button type="button" className="btn quiet" onClick={() => create("Copy of the sample cafe", readKept("sample")?.doc ?? SAMPLE)}>Copy the sample</button>
               </div>
             </div>
+            {kept.map((k) => (
+              <div key={k.start} className="notice row spread-apart">
+                <p>You drew <b>{k.name}</b> in this browser.</p>
+                <button type="button" className="btn ink small" onClick={() => create(k.name, k.doc)}>Copy {k.name} to my account</button>
+              </div>
+            ))}
             {say && <p role="alert" className="error">{say}</p>}
             {rows === null && !say && <p role="status">Fetching your kitchens</p>}
             {rows?.length === 0 && <p className="panel glass">Nothing here yet. Start with the tools on your bench, then add the dishes that share them.</p>}

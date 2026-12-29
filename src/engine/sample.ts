@@ -1,11 +1,11 @@
 import type { Item, Job, Kitchen, Kind, Step } from "./kitchen";
 
-const item = (id: string, name: string, kind: Kind, x: number, y: number, more: Partial<Item> = {}): Item => ({
+export const item = (id: string, name: string, kind: Kind, x: number, y: number, more: Partial<Item> = {}): Item => ({
   id, name, kind, x, y, washable: true, ...more,
 });
-const on = (...ids: string[]): Step[] => ids.map((a) => ({ do: "touch", a, b: "food" }));
-const wash = (a: string): Step => ({ do: "wash", a });
-const job = (id: string, name: string, phase: Job["phase"], allergens: Job["allergens"], steps: Step[]): Job => ({
+export const on = (...ids: string[]): Step[] => ids.map((a) => ({ do: "touch", a, b: "food" }));
+export const wash = (a: string): Step => ({ do: "wash", a });
+export const job = (id: string, name: string, phase: Job["phase"], allergens: Job["allergens"], steps: Step[]): Job => ({
   id, name, phase, allergens, steps,
 });
 
