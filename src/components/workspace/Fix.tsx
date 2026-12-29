@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { apply, rank, rankPairs, type Change } from "@/engine/changes";
-import { ALLERGENS, type Allergen, type Kitchen } from "@/engine/kitchen";
+import type { Kitchen } from "@/engine/kitchen";
+import { ALLERGENS, type Allergen } from "@/engine/names";
 import { contains, reachedDishes, spread } from "@/engine/spread";
 import { listed, names, tellPlan } from "@/lib/words";
 import { PickAllergen } from "./SpreadView";

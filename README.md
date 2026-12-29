@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Live on AWS Amplify" src="https://img.shields.io/badge/AWS%20Amplify%20Gen%203-live-7b4dff?style=for-the-badge&labelColor=1d1230">
-  <a href="docs/tests.md"><img alt="89 tests" src="https://img.shields.io/badge/tests-89-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
+  <a href="docs/tests.md"><img alt="95 tests" src="https://img.shields.io/badge/tests-95-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="https://github.com/LSUDOKO/same-tongs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/LSUDOKO/same-tongs/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=1d1230"></a>
   <a href="#fast-and-open-to-everyone"><img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/accessibility-100-a5cc1f?style=for-the-badge&labelColor=1d1230"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-ff5a3c?style=for-the-badge&labelColor=1d1230"></a>
@@ -50,7 +50,7 @@ opens without an account.
 | What we keep about you | [same-tongs.amplify.app/privacy](https://same-tongs.amplify.app/privacy) |
 | The AWS part, with real command output | [docs/aws.md](docs/aws.md) |
 | How Agent Toolkit for AWS was used | [docs/built-with-agent-toolkit.md](docs/built-with-agent-toolkit.md) |
-| All 89 tests, by name | [docs/tests.md](docs/tests.md) |
+| All 95 tests, by name | [docs/tests.md](docs/tests.md) |
 | 19 screenshots with captions | [docs/proof](docs/proof/README.md) |
 | A source for every research number | [docs/evidence.md](docs/evidence.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
@@ -253,13 +253,13 @@ Deployments, environments, response headers and limits are in [docs/aws.md](docs
 
 <img src="docs/media/thousand-kitchens.webp" alt="Animation: two walls fill up with 1,000 random kitchens, one worked out in the browser and one inside the database. All agree" width="100%">
 
-**89 tests.** The 77 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
+**95 tests.** The 83 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. [Every one by name](docs/tests.md).
 
 | Suite | Passing | What it proves |
 | --- | ---: | --- |
-| `npm test` | **30** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
+| `npm test` | **31** | The engine against a separate simulation of every possible day in 1,500 random kitchens. Ranking, files, blacklight, wording |
 | `npm run test:db` | **10** | Postgres against the engine on 1,000 random kitchens. Seven tests cover who can read, change and share what |
-| `npm run test:e2e` | **49** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
+| `npm run test:e2e` | **54** | The real pages in Chrome, on a desktop and a phone: sign-up, saving, sharing, a lost connection, accessibility |
 
 GitHub Actions runs lint, types, the unit tests, the build and the browser tests that need no backend on every pull
 request. The database tests and the account journeys run against the local Amplify backend before a deploy.
@@ -275,6 +275,10 @@ The other three do not.
 | Sample cafe, desktop | 86 | **100** | **100** | **100** | 0 |
 | Front page, phone | 81 | **100** | **100** | **100** | 0 |
 | Sample cafe, phone | 82 | **100** | **100** | **100** | 0 |
+
+Phones have since got much less to download. On one cloud machine, before and after, the sample cafe went from about 72
+to 94 and the front page from about 80 to 88. The live site has not been measured again yet, so the table keeps the old
+numbers.
 
 The desktop front page was measured with the graphics card on, because it draws the tongs in 3D. More in
 [docs/tests.md](docs/tests.md#lighthouse).
@@ -318,7 +322,7 @@ month for one kitchen and $49 for up to twenty. We have not tested them with any
 | Criterion | What to look at |
 | --- | --- |
 | **Technical innovation** | The same graph rules in TypeScript and in a recursive Postgres query, compared on 1,000 random kitchens. The backend is part of the answer, not only storage |
-| **Craft** | 89 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
+| **Craft** | 95 tests, accessibility 100, a 3D front page that steps aside for reduced motion, and saves that survive a dropped connection |
 | **Usefulness** | The next thing to change, with its price, instead of a list of every risk. It works before you sign up |
 | **Creativity and storytelling** | An invisible problem becomes visible: turn the lights off and look at the tongs |
 

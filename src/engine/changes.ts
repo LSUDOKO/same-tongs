@@ -1,4 +1,5 @@
-import { ALLERGEN_IDS, type Allergen, type Item, type Job, type Kitchen, type Step } from "./kitchen";
+import type { Item, Job, Kitchen, Step } from "./kitchen";
+import { ALLERGEN_IDS, type Allergen } from "./names";
 import { contains, reachedDishes, route, spread, type Hit } from "./spread";
 
 export type Change =

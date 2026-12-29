@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ALLERGEN_IDS, FOOD } from "@/engine/kitchen";
+import { ALLERGEN_IDS, FOOD } from "@/engine/names";
 import { toWash } from "@/engine/changes";
 import { SAMPLE } from "@/engine/sample";
 import { contains, reachedDishes, spread } from "@/engine/spread";

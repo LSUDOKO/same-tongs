@@ -1,4 +1,5 @@
-import type { Item, Job, Kitchen, Kind, Step } from "./kitchen";
+import type { Item, Job, Kitchen, Step } from "./kitchen";
+import type { Kind } from "./names";
 
 export const item = (id: string, name: string, kind: Kind, x: number, y: number, more: Partial<Item> = {}): Item => ({
   id, name, kind, x, y, washable: true, ...more,

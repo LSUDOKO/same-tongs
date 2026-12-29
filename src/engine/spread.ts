@@ -1,4 +1,5 @@
-import { FOOD, type Allergen, type Job, type Kitchen } from "./kitchen";
+import type { Job, Kitchen } from "./kitchen";
+import { FOOD, type Allergen } from "./names";
 
 /** One fact: at step `n` of job `job`, the allergen is on `on` (a tool, or that job's food). */
 export type Hit = { job: string; n: number; on: string; from: Hit | null; via: "source" | "touch" | "carried" };

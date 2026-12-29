@@ -1,4 +1,4 @@
-import { ALLERGENS, type Allergen } from "@/engine/kitchen";
+import { ALLERGENS, type Allergen } from "@/engine/names";
 import type { Entry, PassCard as Card } from "@/lib/card";
 import { HOLDS, LIMITS, NO_ROUTE, ROUTE } from "@/lib/words";
 

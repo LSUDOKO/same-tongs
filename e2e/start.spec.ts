@@ -29,6 +29,16 @@ test("changes to a started kitchen stay in the browser and out of the sample caf
   await expect(page.locator(".plate")).toHaveCount(7);
 });
 
+test("a phone gets the small pictures and not the big ones as well", async ({ page, isMobile }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await page.goto("/kitchen");
+  await expect(page.locator('.tool[data-id="tongs"]')).toBeVisible();
+  await expect.poll(() => [...new Set(asked.filter((p) => p.endsWith("/t-tongs.webp")))]).toEqual([isMobile ? "/art/s/t-tongs.webp" : "/art/t-tongs.webp"]);
+  await page.waitForLoadState("networkidle");
+  expect(asked.filter((p) => p.startsWith(isMobile ? "/art/t-" : "/art/s/"))).toEqual([]);
+});
+
 test("an empty bench walks from a pasted menu to the first route", async ({ page }) => {
   await page.goto("/start");
   await page.getByRole("link", { name: "Start from an empty bench" }).click();
@@ -43,4 +53,23 @@ test("an empty bench walks from a pasted menu to the first route", async ({ page
   await page.getByRole("button", { name: "See what can spread" }).click();
   await page.getByRole("group", { name: "Which allergen?" }).getByRole("button", { name: "Peanuts" }).click();
   await expect(page.locator(".big")).toHaveText("1");
+});
+
+test("the empty room is on screen before any script runs, and nothing jumps when the tools arrive", async ({ page, browser, baseURL, viewport }) => {
+  const still = await browser.newContext({ javaScriptEnabled: false, viewport });
+  const plain = await still.newPage();
+  await plain.goto(`${baseURL}/kitchen`);
+  await expect(plain.getByRole("heading", { name: "Which allergen is at the table?" })).toBeVisible();
+  await expect(plain.locator(".bench")).toBeVisible();
+  await still.close();
+
+  await page.addInitScript(() => {
+    const w = window as unknown as { jumped: number };
+    w.jumped = 0;
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.jumped += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/kitchen");
+  await expect(page.locator('.tool[data-id="tongs"]')).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => (window as unknown as { jumped: number }).jumped)).toBeLessThan(0.01);
 });

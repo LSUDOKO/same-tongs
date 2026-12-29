@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { WorkspaceLoader } from "./loader";
+import { Room, WorkspaceLoader } from "./loader";
 
 export const metadata: Metadata = {
   title: "The kitchen",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<Room />}>
       <WorkspaceLoader />
     </Suspense>
   );

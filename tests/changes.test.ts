@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Kitchen } from "@/engine/kitchen";
 import { apply, candidates, rank, rankPairs, type Change } from "@/engine/changes";
-import { ALLERGEN_IDS } from "@/engine/kitchen";
+import { ALLERGEN_IDS } from "@/engine/names";
 import { SAMPLE } from "@/engine/sample";
 import { contains, reachedDishes, spread } from "@/engine/spread";
 import { actItOut, randomKitchen } from "./random";

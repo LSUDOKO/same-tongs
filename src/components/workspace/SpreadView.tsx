@@ -1,4 +1,5 @@
-import { ALLERGENS, type Allergen, type Kitchen } from "@/engine/kitchen";
+import type { Kitchen } from "@/engine/kitchen";
+import { ALLERGENS, type Allergen } from "@/engine/names";
 import { reachedDishes, type Spread } from "@/engine/spread";
 import { HOLDS, LIMITS, NO_ROUTE, ROUTE, tellRoute } from "@/lib/words";
 import type { Answer } from "../Bench";

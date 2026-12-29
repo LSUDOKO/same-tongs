@@ -1,4 +1,5 @@
-import { FOOD, type Kitchen } from "./kitchen";
+import type { Kitchen } from "./kitchen";
+import { FOOD } from "./names";
 import { spread } from "./spread";
 
 export type Mark = "glow" | "dark";

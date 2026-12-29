@@ -1,4 +1,5 @@
-import { FOOD, type Item, type Job, type Kitchen, type Step } from "@/engine/kitchen";
+import type { Item, Job, Kitchen, Step } from "@/engine/kitchen";
+import { FOOD } from "@/engine/names";
 
 /** Small seeded generator, so a failing kitchen can be replayed. */
 export function rng(seed: number) {
