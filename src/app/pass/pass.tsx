@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Brand } from "@/components/Logo";
 import { PassCard } from "@/components/PassCard";
-import { ALLERGENS, ALLERGEN_IDS, type Allergen } from "@/engine/kitchen";
+import { ALLERGENS, ALLERGEN_IDS, type Allergen } from "@/engine/names";
 import { backend } from "@/lib/backend";
 import type { PassCard as Card } from "@/lib/card";
 

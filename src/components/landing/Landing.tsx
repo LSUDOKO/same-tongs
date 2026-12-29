@@ -8,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { ALLERGENS, type Allergen } from "@/engine/kitchen";
+import { ALLERGENS, type Allergen } from "@/engine/names";
 import { SAMPLE } from "@/engine/sample";
 import { contains, reachedDishes, spread } from "@/engine/spread";
 import { Bench, type Answer } from "../Bench";
@@ -18,6 +18,8 @@ import type { Pose } from "./Tongs3D";
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 const Tongs3D = dynamic(() => import("./Tongs3D"), { ssr: false });
 
+/** A tall screen only ever shows the middle of the kitchen, so it gets that part alone. */
+const TALL = "(max-aspect-ratio: 4/5)";
 const TICKET = "12:40   TABLE 4   1 X CHIPS   ALLERGY: PEANUT   ASK THE KITCHEN   ";
 
 const STOPS = [
@@ -54,6 +56,9 @@ export function Landing() {
   const [dark, setDark] = useState(false);
   // False in the HTML the server sends. A press before the page has woken up would be lost, so the button waits.
   const awake = useSyncExternalStore(() => () => {}, () => true, () => false);
+  // The night picture and the outlines for the powder are not needed for the first screen, so they wait for it.
+  const [rest, setRest] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [heroSeen, setHeroSeen] = useState(true);
   const [barDark, setBarDark] = useState(false);
@@ -81,6 +86,16 @@ export function Landing() {
     );
     root.current!.querySelectorAll("main section").forEach((el) => under.observe(el));
     return () => { watch.disconnect(); under.disconnect(); };
+  }, []);
+
+  useEffect(() => {
+    const later = () => setRest(true);
+    const move = () => setMoved(true);
+    if (document.readyState === "complete") later();
+    else addEventListener("load", later, { once: true });
+    if (scrollY > 0) move();
+    else addEventListener("scroll", move, { once: true, passive: true });
+    return () => { removeEventListener("load", later); removeEventListener("scroll", move); };
   }, []);
 
   useEffect(() => {
@@ -112,7 +127,7 @@ export function Landing() {
   }, { scope: root });
 
   return (
-    <div ref={root} className="lights landing" data-lights={dark ? "off" : "on"}>
+    <div ref={root} className="lights landing" data-lights={dark ? "off" : "on"} data-moved={moved}>
       <a className="skip" href="#main">Skip to the page</a>
       <div className="ticker" aria-hidden="true"><div>{TICKET.repeat(8)}</div><div>{TICKET.repeat(8)}</div></div>
       <header className="bar glass" data-lights={dark || barDark ? "off" : "on"}>
@@ -123,7 +138,7 @@ export function Landing() {
 
       <main id="main">
         <section className="hero">
-          <div className="hero-room"><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /><img className="night" src="/art/kitchen-night.webp" alt="" fetchPriority="low" data-on={dark} /><i className="calm" data-on={!dark} /><i className="calm night" data-on={dark} /></div>
+          <div className="hero-room"><picture><source media={TALL} srcSet="/art/s/kitchen-day.webp" /><img src="/art/kitchen-day.webp" alt="" fetchPriority="high" /></picture>{(rest || dark) && <picture><source media={TALL} srcSet="/art/s/kitchen-night.webp" /><img className="night" loading="lazy" src="/art/kitchen-night.webp" alt="" fetchPriority="low" data-on={dark} /></picture>}<i className="calm" data-on={!dark} /><i className="calm night" data-on={dark} /></div>
           <div className="hero-tongs" aria-hidden="true">{show3d ? <Tongs3D pose={pose} active={heroSeen} /> : <img src="/art/t-tongs.webp" alt="" />}</div>
           <div className="hero-copy">
             <h1><span>The chips have no nuts in them.</span> <span className="lit-line">The tongs do.</span></h1>

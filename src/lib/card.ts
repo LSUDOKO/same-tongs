@@ -1,5 +1,6 @@
 import { toWash } from "@/engine/changes";
-import { ALLERGEN_IDS, type Allergen, type Kitchen } from "@/engine/kitchen";
+import type { Kitchen } from "@/engine/kitchen";
+import { ALLERGEN_IDS, type Allergen } from "@/engine/names";
 import { contains, spread } from "@/engine/spread";
 import { same } from "./same";
 

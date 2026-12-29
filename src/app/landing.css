@@ -110,3 +110,6 @@
   .last .wave { width: 38vw; opacity: 0.95; bottom: 46%; right: 4vw; }
   .landing > .bar { margin-bottom: -72px; }
 }
+
+/* A hidden outline still downloads its picture, so there are none before the first scroll. */
+.landing[data-moved="false"] .sprite i { display: none; }

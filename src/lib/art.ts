@@ -1,4 +1,4 @@
-import type { Kind } from "@/engine/kitchen";
+import type { Kind } from "@/engine/names";
 
 export const toolArt = (kind: Kind) => `/art/t-${kind}.webp`;
 

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { rank } from "@/engine/changes";
-import { ALLERGEN_IDS, Kitchen } from "@/engine/kitchen";
+import { Kitchen } from "@/engine/kitchen";
+import { ALLERGEN_IDS } from "@/engine/names";
 import { contains, reachedDishes, spread } from "@/engine/spread";
 import { isStart, STARTS } from "@/engine/starts";
 import { menuLines } from "@/lib/menu";

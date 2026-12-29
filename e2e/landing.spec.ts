@@ -87,3 +87,14 @@ test("the words stay on the plain wall at every width, and nothing jumps", async
     expect(await page.evaluate(() => (window as unknown as { shift?: number }).shift ?? 0), `${width}`).toBeLessThan(0.01);
   }
 });
+
+test("the first screen does not wait for pictures it does not show", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(asked).toContain("/art/s/kitchen-day.webp");
+  for (const later of ["/art/kitchen-day.webp", "/art/kitchen-night.webp", "/art/pinch-worried.webp", "/art/brownie.webp"]) expect(asked).not.toContain(later);
+  await page.locator("#try").scrollIntoViewIfNeeded();
+  await expect.poll(() => asked).toContain("/art/s/brownie.webp");
+});

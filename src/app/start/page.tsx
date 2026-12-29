@@ -33,7 +33,7 @@ export default function Page() {
             return (
               <li key={start} className="panel glass stack">
                 {/* eslint-disable-next-line @next/next/no-img-element -- already sized */}
-                <div className="start-art" aria-hidden="true">{art.map((a) => <img key={a} src={`/art/${a}.webp`} alt="" width={96} height={96} />)}</div>
+                <div className="start-art" aria-hidden="true">{art.map((a) => <img key={a} src={`/art/s/${a}.webp`} alt="" width={96} height={96} loading="lazy" />)}</div>
                 <h2 style={{ fontSize: "1.5rem" }}>{title}</h2>
                 <p>{about}</p>
                 <p className="fine">{dishes ? `Made-up example: ${doc.items.length} tools, ${dishes} dishes.` : `${doc.items.length} tools, ready to move or delete.`}</p>

@@ -1,13 +1,13 @@
 # Tests
 
-**89 tests.** The 77 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 30 unit, 10 database and 49 browser tests.
+**95 tests.** The 83 that need no backend passed on 29 December 2026. The 10 database tests and the 2 account journeys need the local backend, and last passed on 27 December 2026. Node 24: 31 unit, 10 database and 54 browser tests.
 One more browser test is skipped on the phone on purpose, because it presses keys on a keyboard.
 
 | Command | Needs | Tests |
 | --- | --- | ---: |
-| `npm test` | Nothing | 30 |
+| `npm test` | Nothing | 31 |
 | `npm run test:db` | The local Amplify backend, `aws amplifygen3 local run` | 10 |
-| `npm run test:e2e` | The app on port 3000 and the local backend | 49 |
+| `npm run test:e2e` | The app on port 3000 and the local backend | 54 |
 
 ## The two tests that matter most
 
@@ -17,7 +17,11 @@ day, touch by touch, and writes down every dish the allergen gets to. The engine
 **Does the database agree?** `tests/db/spread.test.ts` builds 1,000 random kitchens and asks Postgres and the browser's engine
 about each one. The recursive query and the TypeScript have to give the same answer every time.
 
-## Unit tests (30)
+## Unit tests (31)
+
+[`tests/art.test.ts`](../tests/art.test.ts)
+
+- Every picture on a bench has its small copy for phones
 
 [`tests/blacklight.test.ts`](../tests/blacklight.test.ts)
 
@@ -88,7 +92,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The pass card says what the browser says, for every allergen in the sample
 - Postgres refuses a broken drawing
 
-## Browser tests (49)
+## Browser tests (54)
 
 [`e2e/accessibility.spec.ts`](../e2e/accessibility.spec.ts)
 
@@ -111,6 +115,7 @@ about each one. The recursive query and the TypeScript have to give the same ans
 - The front page tells the story and its bench works
 - The lights button waits until a press can work
 - A computer that draws 3D in software gets the picture of the tongs, so presses still work
+- The first screen does not wait for pictures it does not show
 - The headline never covers the lights button while its words fly in
 - The words stay on the plain wall at every width, and nothing jumps
 - With reduced motion every section is readable without scrolling effects
@@ -135,8 +140,10 @@ about each one. The recursive query and the TypeScript have to give the same ans
 [`e2e/start.spec.ts`](../e2e/start.spec.ts)
 
 - A food truck gets its first answer in three presses, without an account (desktop and phone)
+- A phone gets the small pictures and not the big ones as well (desktop and phone)
 - An empty bench walks from a pasted menu to the first route (desktop and phone)
 - Changes to a started kitchen stay in the browser and out of the sample cafe (desktop and phone)
+- The empty room is on screen before any script runs, and nothing jumps when the tools arrive (desktop and phone)
 
 ## What runs when
 
@@ -158,6 +165,25 @@ Lighthouse 12 on the live site, 27 December 2026, from a home connection in Indi
 The desktop front page was measured with the graphics card on, because it draws the tongs in 3D. Before pull request 14 the
 front page on a phone scored 38 for speed, with a layout shift of 0.231. Part of that difference is the connection, which
 was slower during the first run.
+
+### Phone speed work, 29 December 2026
+
+Measured on one cloud machine, before and after, with the phone settings of Lighthouse 12. **Do not compare these with the
+table above**: the machine and the connection are different. The other columns are the middle
+of the three runs. The live site has not been measured again yet.
+
+| Page | Speed before, 3 runs | Speed after, 3 runs | Largest paint | Blocking time | Downloaded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Front page | 80, 80, 79 | 86, 88, 92 | 4.4 s to 3.5 s | 241 to 187 ms | 1,131 to 598 KB |
+| Sample cafe | 72, 71, 74 | 94, 93, 95 | 6.4 s to 2.9 s | 272 to 135 ms | 929 to 527 KB |
+
+What cost the most:
+
+- The kitchen drew nothing until every script had run. Its empty room is now in the page itself.
+- Every page downloaded the picture of the "not found" page, 87 KB that nobody saw.
+- Hidden outlines for the powder fetched their pictures before they were needed.
+- Phones got pictures made for a laptop. They now get smaller copies, and only the middle of the kitchen.
+- The front page loaded the library that checks drawings, and never used it.
 
 ## What the tests do not show
 

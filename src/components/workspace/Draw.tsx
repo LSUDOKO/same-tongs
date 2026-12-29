@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ALLERGENS, ALLERGEN_IDS, KINDS, type Item, type Job, type Kind, type Kitchen } from "@/engine/kitchen";
+import type { Item, Job, Kitchen } from "@/engine/kitchen";
+import { ALLERGENS, ALLERGEN_IDS, KINDS, type Kind } from "@/engine/names";
 import { toolArt } from "@/lib/art";
 import { download, fromFile } from "@/lib/file";
 import { menuLines } from "@/lib/menu";

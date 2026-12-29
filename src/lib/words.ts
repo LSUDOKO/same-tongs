@@ -1,5 +1,6 @@
 import { apply, type Change } from "@/engine/changes";
-import { ALLERGENS, FOOD, type Allergen, type Kitchen, type Step } from "@/engine/kitchen";
+import type { Kitchen, Step } from "@/engine/kitchen";
+import { ALLERGENS, FOOD, type Allergen } from "@/engine/names";
 import { route, type Hit } from "@/engine/spread";
 
 export const NO_ROUTE = "No route found in what you drew";

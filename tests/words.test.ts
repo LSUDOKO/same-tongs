@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { apply, rank, rankPairs } from "@/engine/changes";
-import { ALLERGEN_IDS } from "@/engine/kitchen";
+import { ALLERGEN_IDS } from "@/engine/names";
 import { SAMPLE } from "@/engine/sample";
 import { contains, spread } from "@/engine/spread";
 import { tellChange, tellPlan, tellRoute } from "@/lib/words";

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { missingContacts, readCheck, type Marks } from "@/engine/blacklight";
-import { FOOD, type Kitchen } from "@/engine/kitchen";
+import type { Kitchen } from "@/engine/kitchen";
+import { FOOD } from "@/engine/names";
 import { backend } from "@/lib/backend";
 import { listed, names } from "@/lib/words";
 

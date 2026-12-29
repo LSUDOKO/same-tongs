@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ALLERGENS, type Allergen, type Kitchen } from "@/engine/kitchen";
+import type { Kitchen } from "@/engine/kitchen";
+import { ALLERGENS, type Allergen } from "@/engine/names";
 import { backend } from "@/lib/backend";
 import { cardOf, sameCard, type CardResult, type PassCard as Card } from "@/lib/card";
 import { PassCard } from "../PassCard";
